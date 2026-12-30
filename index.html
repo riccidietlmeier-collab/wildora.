@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#090b0a">
+<title>WILDORA – The Outdoor Community</title>
+
+<style>
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: #090b0a;
+  color: #eeeae2;
+  font-family: Arial, sans-serif;
+  padding-bottom: 90px;
+}
+
+header {
+  padding: 28px 20px 20px;
+  background: #111713;
+  border-bottom: 1px solid #473722;
+}
+
+.logo {
+  color: #c99759;
+  font-size: 30px;
+  font-weight: bold;
+  letter-spacing: 5px;
+}
+
+.subtitle {
+  color: #aaa69d;
+  font-size: 11px;
+  letter-spacing: 3px;
+  margin-top: 6px;
+}
+
+main {
+  padding: 20px;
+  max-width: 600px;
+  margin: auto;
+}
+
+h2 {
+  color: #d3a66d;
+  font-size: 21px;
+}
+
+.card {
+  background: #171d19;
+  border: 1px solid #343b34;
+  border-radius: 14px;
+  padding: 18px;
+  margin-bottom: 16px;
+}
+
+.hero {
+  background: linear-gradient(135deg,#26362b,#111713);
+  border: 1px solid #a47743;
+  border-radius: 16px;
+  padding: 24px 18px;
+  margin-bottom: 22px;
+}
+
+.hero h2 {
+  margin-top: 0;
+  color: #e2b77e;
+}
+
+.stats {
+  display: grid;
+  grid-template-columns: repeat(2,1fr);
+  gap: 12px;
+}
+
+.stat-number {
+  font-size: 27px;
+  color: #d6a467;
+  font-weight: bold;
+  margin-top: 8px;
+}
+
+label {
+  display: block;
+  margin: 15px 0 7px;
+  color: #d6b98f;
+  font-size: 14px;
+}
+
+input, select, textarea {
+  width: 100%;
+  padding: 13px;
+  border-radius: 9px;
+  border: 1px solid #4a5149;
+  background: #0e130f;
+  color: white;
+  font-size: 16px;
+}
+
+button {
+  background: #c99759;
+  color: #10110e;
+  border: none;
+  border-radius: 9px;
+  padding: 14px;
+  width: 100%;
+  font-size: 15px;
+  font-weight: bold;
+  margin-top: 16px;
+}
+
+button:active {
+  opacity: .8;
+}
+
+.catch-photo {
+  width: 100%;
+  border-radius: 10px;
+  margin-top: 12px;
+  object-fit: cover;
+}
+
+.catch-item {
+  border-bottom: 1px solid #343b34;
+  padding: 12px 0;
+}
+
+.catch-item strong {
+  color: #d6a467;
+}
+
+.small {
+  color: #aaa;
+  font-size: 13px;
+}
+
+nav {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  background: #111713;
+  border-top: 1px solid #54402a;
+  display: flex;
+  justify-content: space-around;
+  padding: 12px 2px;
+  z-index: 10;
+}
+
+nav button {
+  background: none;
+  color: #c6b9a5;
+  margin: 0;
+  padding: 7px 2px;
+  width: 25%;
+  font-size: 11px;
+}
+
+nav button.active {
+  color: #d9a767;
+}
+
+.page {
+  display: none;
+}
+
+.page.active {
+  display: block;
+}
+
+</style>
+</head>
+
+<body>
+
+<header>
+  <div class="logo">WILDORA</div>
+  <div class="subtitle">THE OUTDOOR COMMUNITY</div>
+</header>
+
+<main>
+
+<section id="home" class="page active">
+
+<div class="hero">
+  <h2>Welcome to WILDORA.</h2>
+  <p>Explore. Experience. Compete.</p>
+  <p class="small">Deine persönliche Welt des Angelsports.</p>
+</div>
+
+<h2>Meine Übersicht</h2>
+
+<div class="stats">
+  <div class="card">
+    <div class="small">Gesamte Fänge</div>
+    <div class="stat-number" id="total">0</div>
+  </div>
+  <div class="card">
+    <div class="small">Fischarten</div>
+    <div class="stat-number" id="species">0</div>
+  </div>
+  <div class="card">
+    <div class="small">Schwerster Fang</div>
+    <div class="stat-number" id="heaviest">0 kg</div>
+  </div>
+  <div class="card">
+    <div class="small">Längster Fang</div>
+    <div class="stat-number" id="longest">0 cm</div>
+  </div>
+</div>
+
+<button onclick="showPage('add')">+ NEUEN FANG ERFASSEN</button>
+
+<h2>Letzte Fänge</h2>
+<div class="card" id="latest">
+  <p class="small">Hier erscheinen deine gespeicherten Fänge.</p>
+</div>
+
+</section>
+
+<section id="add" class="page">
+
+<h2>Neuen Fang erfassen</h2>
+
+<div class="card">
+
+<label>Fischart</label>
+<select id="fish">
+<option value="">Fischart auswählen</option>
+<option>Hecht</option>
+<option>Zander</option>
+<option>Karpfen</option>
+<option>Forelle</option>
+<option>Barsch</option>
+<option>Wels</option>
+<option>Aal</option>
+<option>Schleie</option>
+<option>Rapfen</option>
+<option>Andere</option>
+</select>
+
+<label>Gewicht (kg)</label>
+<input id="weight" type="number" step="0.01" min="0" placeholder="z. B. 4.50">
+
+<label>Länge (cm)</label>
+<input id="length" type="number" step="0.1" min="0" placeholder="z. B. 78">
+
+<label>Fangdatum</label>
+<input id="date" type="date">
+
+<label>Gewässer / Fangort</label>
+<input id="location" type="text" placeholder="Name des Gewässers">
+
+<label>Fangfoto</label>
+<input id="photo" type="file" accept="image/*" capture="environment">
+
+<img id="preview" class="catch-photo" style="display:none">
+
+<label>Notizen</label>
+<textarea id="notes" rows="3" placeholder="Weitere Informationen zum Fang..."></textarea>
+
+<button onclick="saveCatch()">FANG SPEICHERN</button>
+
+</div>
+</section>
+
+<section id="book" class="page">
+<h2>Mein Fangbuch</h2>
+<div class="card" id="catchbook">
+<p class="small">Noch keine Fänge vorhanden.</p>
+</div>
+</section>
+
+<section id="profile" class="page">
+<h2>Mein Profil</h2>
+<div class="card">
+  <div class="logo">WILDORA</div>
+  <p>Private Angler-Version</p>
+  <p class="small">Dein persönliches Fangarchiv.</p>
+</div>
+<div class="card">
+  <h3>Meine Daten</h3>
+  <p id="profileStats">Noch keine Fänge gespeichert.</p>
+</div>
+</section>
+
+</main>
+
+<nav>
+<button class="active" onclick="showPage('home',this)">⌂<br>Home</button>
+<button onclick="showPage('book',this)">♧<br>Fangbuch</button>
+<button onclick="showPage('add',this)">＋<br>Erfassen</button>
+<button onclick="showPage('profile',this)">◉<br>Profil</button>
+</nav>
+
+<script>
+
+let catches = JSON.parse(localStorage.getItem('wildora_catches') || '[]');
+
+function showPage(id, button) {
+  document.querySelectorAll('.page').forEach(p =>
+    p.classList.remove('active')
+  );
+
+  document.getElementById(id).classList.add('active');
+
+  document.querySelectorAll('nav button').forEach(b =>
+    b.classList.remove('active')
+  );
+
+  if (button) button.classList.add('active');
+  else {
+    document.querySelectorAll('nav button').forEach(b => {
+      if (b.textContent.includes('Erfassen') && id === 'add') {
+        b.classList.add('active');
+      }
+    });
+  }
+
+  updateDisplay();
+}
+
+document.getElementById('photo').addEventListener('change', function() {
+  const file = this.files[0];
+  if (!file) return;
+
+  const preview = document.getElementById('preview');
+  preview.src = URL.createObjectURL(file);
+  preview.style.display = 'block';
+});
+
+function saveCatch() {
+  const fish = document.getElementById('fish').value;
+  const weight = Number(document.getElementById('weight').value);
+  const length = Number(document.getElementById('length').value);
+  const date = document.getElementById('date').value;
+  const location = document.getElementById('location').value;
+  const notes = document.getElementById('notes').value;
+  const photo = document.getElementById('photo').files[0];
+
+  if (!fish || !date || weight < 0 || length < 0 ||
+      !document.getElementById('weight').value ||
+      !document.getElementById('length').value) {
+    alert('Bitte Fischart, Gewicht, Länge und Datum eintragen.');
+    return;
+  }
+
+  const save = (image) => {
+    catches.unshift({
+      id: Date.now(),
+      fish,
+      weight,
+      length,
+      date,
+      location,
+      notes,
+      image
+    });
+
+    try {
+      localStorage.setItem('wildora_catches', JSON.stringify(catches));
+    } catch (error) {
+      catches.shift();
+      alert('Speicher voll. Bitte ein kleineres Foto verwenden.');
+      return;
+    }
+
+    document.getElementById('fish').value = '';
+    document.getElementById('weight').value = '';
+    document.getElementById('length').value = '';
+    document.getElementById('location').value = '';
+    document.getElementById('notes').value = '';
+    document.getElementById('photo').value = '';
+    document.getElementById('preview').style.display = 'none';
+
+    alert('Dein Fang wurde gespeichert!');
+    showPage('book');
+  };
+
+  if (photo) {
+    const reader = new FileReader();
+    reader.onload = () => {
+      const img = new Image();
+      img.onload = () => {
+        const canvas = document.createElement('canvas');
+        const scale = Math.min(1, 1200 / Math.max(img.width, img.height));
+        canvas.width = img.width * scale;
+        canvas.height = img.height * scale;
+        canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+        save(canvas.toDataURL('image/jpeg', 0.65));
+      };
+      img.src = reader.result;
+    };
+    reader.readAsDataURL(photo);
+  } else {
+    save('');
+  }
+}
+
+function updateDisplay() {
+  document.getElementById('total').textContent = catches.length;
+
+  const species = new Set(catches.map(c => c.fish));
+  document.getElementById('species').textContent = species.size;
+
+  const heaviest = catches.length ?
+    Math.max(...catches.map(c => c.weight)) : 0;
+  const longest = catches.length ?
+    Math.max(...catches.map(c => c.length)) : 0;
+
+  document.getElementById('heaviest').textContent = heaviest + ' kg';
+  document.getElementById('longest').textContent = longest + ' cm';
+
+  const render = (c) => `
+    <div class="catch-item">
+      <strong>${escapeHTML(c.fish)}</strong>
+      <p>${c.weight} kg · ${c.length} cm</p>
+      <p class="small">${escapeHTML(c.date)} · ${escapeHTML(c.location || 'Kein Gewässer angegeben')}</p>
+      ${c.image ? `<img class="catch-photo" src="${c.image}">` : ''}
+      ${c.notes ? `<p class="small">${escapeHTML(c.notes)}</p>` : ''}
+    </div>
+  `;
+
+  document.getElementById('catchbook').innerHTML =
+    catches.length ? catches.map(render).join('') :
+    '<p class="small">Noch keine Fänge vorhanden.</p>';
+
+  document.getElementById('latest').innerHTML =
+    catches.length ? render(catches[0]) :
+    '<p class="small">Hier erscheinen deine gespeicherten Fänge.</p>';
+
+  document.getElementById('profileStats').textContent =
+    catches.length + ' Fänge in deinem persönlichen Archiv.';
+}
+
+function escapeHTML(value) {
+  return String(value).replace(/[&<>"']/g, char => ({
+    '&': '&amp;',
+    '<': '&lt;',
+    '>': '&gt;',
+    '"': '&quot;',
+    "'": '&#039;'
+  })[char]);
+}
+
+document.getElementById('date').value =
+  new Date().toISOString().slice(0,10);
+
+updateDisplay();
+
+</script>
+
+</body>
+</html>
