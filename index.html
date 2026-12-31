@@ -14,7 +14,6 @@
   --panel2: #19211c;
   --copper: #c58b55;
   --gold: #d7ad79;
-  --green: #526b4c;
   --text: #f3f0e9;
   --muted: #9da69e;
   --border: #303b32;
@@ -220,16 +219,26 @@ textarea {
 
 .preview-grid {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 7px;
-  margin-top: 10px;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 9px;
+  margin-top: 12px;
+}
+
+.preview-item {
+  min-width: 0;
 }
 
 .preview-grid img {
   width: 100%;
-  height: 100px;
+  height: 120px;
   object-fit: cover;
-  border-radius: 7px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+}
+
+.preview-item button {
+  padding: 8px;
+  font-size: 12px;
 }
 
 .actions {
@@ -283,7 +292,7 @@ nav button.active {
 }
 
 .hidden {
-  display: none;
+  display: none !important;
 }
 
 </style>
@@ -415,16 +424,46 @@ nav button.active {
       <label for="baitDetails">Genaue Köderbeschreibung</label>
       <input id="baitDetails" type="text" placeholder="z. B. Gummifisch, 12 cm, Motoroil">
 
-      <label for="photo">Fangfotos (maximal 5)</label>
-      <input id="photo" type="file" accept="image/*" capture="environment" multiple>
-      <div class="small">Du kannst bis zu fünf Fotos auswählen. Große Bilder werden vor dem Speichern verkleinert.</div>
+      <label>Fangfotos (maximal 5)</label>
+
+      <button type="button" class="full" onclick="document.getElementById('cameraPhoto').click()">
+        Foto mit Kamera aufnehmen
+      </button>
+
+      <input
+        id="cameraPhoto"
+        type="file"
+        accept="image/*"
+        capture="environment"
+        hidden
+      >
+
+      <button type="button" class="full secondary" onclick="document.getElementById('galleryPhoto').click()">
+        Bilder aus Galerie auswählen
+      </button>
+
+      <input
+        id="galleryPhoto"
+        type="file"
+        accept="image/*"
+        multiple
+        hidden
+      >
+
+      <div class="small">
+        Kamera und Galerie können kombiniert werden. Insgesamt maximal fünf Fotos.
+      </div>
+
       <div id="preview" class="preview-grid"></div>
 
       <label for="notes">Weitere Notizen</label>
       <textarea id="notes" placeholder="Wetter, Bedingungen, Besonderheiten ..."></textarea>
 
       <button class="full" type="submit" id="saveButton">Fang speichern</button>
-      <button class="full secondary hidden" type="button" id="cancelEdit" onclick="cancelEditing()">Bearbeitung abbrechen</button>
+
+      <button class="full secondary hidden" type="button" id="cancelEdit" onclick="cancelEditing()">
+        Bearbeitung abbrechen
+      </button>
 
     </form>
   </div>
@@ -449,7 +488,9 @@ nav button.active {
 
   <div class="panel">
     <h3>Datenspeicherung</h3>
-    <p class="small">Deine aktuellen Fänge und Profildaten werden lokal in diesem Browser auf deinem Gerät gespeichert. Sie werden noch nicht automatisch auf einen Server übertragen oder zwischen Geräten synchronisiert.</p>
+    <p class="small">
+      Deine aktuellen Fänge und Profildaten werden lokal in diesem Browser auf deinem Gerät gespeichert. Sie werden noch nicht automatisch auf einen Server übertragen oder zwischen Geräten synchronisiert.
+    </p>
   </div>
 </section>
 
@@ -465,6 +506,7 @@ nav button.active {
 
 
 <script>
+
 const STORAGE_KEY = "wildora_catches";
 const PROFILE_KEY = "wildora_profile";
 
@@ -524,7 +566,9 @@ function showPage(page) {
 
 function formatNumber(value, decimals = 2) {
   const number = Number(value);
+
   if (!Number.isFinite(number)) return "0";
+
   return number.toLocaleString("de-DE", {
     minimumFractionDigits: 0,
     maximumFractionDigits: decimals
@@ -667,6 +711,9 @@ function compressImage(file) {
 }
 
 
+/* KAMERA UND GALERIE */
+
+
 async function addSelectedPhotos(files) {
   const remaining = 5 - selectedImages.length;
 
@@ -675,9 +722,10 @@ async function addSelectedPhotos(files) {
     return;
   }
 
-  const newFiles = Array.from(files || []).slice(0, remaining);
+  const allFiles = Array.from(files || []);
+  const newFiles = allFiles.slice(0, remaining);
 
-  if (Array.from(files || []).length > remaining) {
+  if (allFiles.length > remaining) {
     alert("Es können nur noch " + remaining + " Foto(s) hinzugefügt werden.");
   }
 
@@ -696,12 +744,14 @@ async function addSelectedPhotos(files) {
   }
 }
 
+
 function updatePhotoPreview() {
   document.getElementById("preview").innerHTML =
     selectedImages.map((src, index) => `
-      <div>
+      <div class="preview-item">
         <img src="${src}" alt="Fangfoto">
-        <button type="button"
+        <button
+          type="button"
           class="danger full"
           onclick="removePhoto(${index})">
           Entfernen
@@ -710,45 +760,29 @@ function updatePhotoPreview() {
     `).join("");
 }
 
+
 function removePhoto(index) {
   selectedImages.splice(index, 1);
   updatePhotoPreview();
 }
+
 
 document.getElementById("cameraPhoto").addEventListener("change", function() {
   addSelectedPhotos(this.files);
   this.value = "";
 });
 
+
 document.getElementById("galleryPhoto").addEventListener("change", function() {
   addSelectedPhotos(this.files);
   this.value = "";
 });
-  selectedImages = [];
-  preview.innerHTML = "";
-
-  if (!files.length) return;
-
-  preview.textContent = "Fotos werden vorbereitet ...";
-
-  try {
-    for (const file of files) {
-      if (!file.type.startsWith("image/")) continue;
-      const compressed = await compressImage(file);
-      selectedImages.push(compressed);
-    }
-
-    preview.innerHTML = selectedImages.map(src =>
-      `<img src="${src}" alt="Fotovorschau">`
-    ).join("");
-
-  } catch (error) {
-    preview.textContent = "Mindestens ein Foto konnte nicht geladen werden.";
-  }
-});
 
 
-document.getElementById("catchForm").addEventListener("submit", async function(event) {
+/* FANG SPEICHERN */
+
+
+document.getElementById("catchForm").addEventListener("submit", function(event) {
   event.preventDefault();
 
   const fish = document.getElementById("fish").value;
@@ -809,8 +843,13 @@ document.getElementById("catchForm").addEventListener("submit", async function(e
   updateDisplay();
   showPage("book");
 
-  alert(editingId === null ? "Fang wurde gespeichert." : "Fang wurde aktualisiert.");
+  alert(editingId === null
+    ? "Fang wurde gespeichert."
+    : "Fang wurde aktualisiert.");
 });
+
+
+/* FANG BEARBEITEN */
 
 
 function editCatch(id) {
@@ -832,24 +871,27 @@ function editCatch(id) {
 
   selectedImages = getImages(c);
 
-  document.getElementById("preview").innerHTML = selectedImages.map(src =>
-    `<img src="${src}" alt="Fotovorschau">`
-  ).join("");
+  updatePhotoPreview();
 
   document.getElementById("formTitle").textContent = "Fang bearbeiten";
   document.getElementById("saveButton").textContent = "Änderungen speichern";
   document.getElementById("cancelEdit").classList.remove("hidden");
 
-  document.getElementById("photo").value = "";
+  document.getElementById("cameraPhoto").value = "";
+  document.getElementById("galleryPhoto").value = "";
 
   showPage("add");
 }
+
+
+/* FANG LÖSCHEN */
 
 
 function deleteCatch(id) {
   if (!confirm("Möchtest du diesen Fang wirklich löschen?")) return;
 
   const previous = [...catches];
+
   catches = catches.filter(c => Number(c.id) !== Number(id));
 
   if (!saveCatches()) {
@@ -861,8 +903,12 @@ function deleteCatch(id) {
 }
 
 
+/* FORMULAR ZURÜCKSETZEN */
+
+
 function resetForm() {
   document.getElementById("catchForm").reset();
+
   document.getElementById("preview").innerHTML = "";
   document.getElementById("formTitle").textContent = "Neuen Fang eintragen";
   document.getElementById("saveButton").textContent = "Fang speichern";
@@ -870,7 +916,9 @@ function resetForm() {
 
   selectedImages = [];
   editingId = null;
-  document.getElementById("date").value = new Date().toISOString().slice(0, 10);
+
+  document.getElementById("date").value =
+    new Date().toISOString().slice(0, 10);
 }
 
 
@@ -878,6 +926,9 @@ function cancelEditing() {
   resetForm();
   showPage("book");
 }
+
+
+/* PROFIL */
 
 
 function saveProfile() {
@@ -903,10 +954,14 @@ function loadProfile() {
     document.getElementById("anglerName").value = profile.name || "";
     document.getElementById("country").value = profile.country || "";
     document.getElementById("anglerSince").value = profile.since || "";
+
   } catch (error) {
     // Profil bleibt leer, falls gespeicherte Daten nicht lesbar sind.
   }
 }
+
+
+/* APP STARTEN */
 
 
 resetForm();
