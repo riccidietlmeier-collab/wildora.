@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="de">
 <head>
@@ -6,969 +5,154 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#080a09">
 <title>WILDORA ANGLING</title>
-
 <style>
-:root {
-  --bg: #080a09;
-  --panel: #121714;
-  --panel2: #19211c;
-  --copper: #c58b55;
-  --gold: #d7ad79;
-  --text: #f3f0e9;
-  --muted: #9da69e;
-  --border: #303b32;
-  --danger: #c85c54;
-}
-
-* {
-  box-sizing: border-box;
-}
-
-body {
-  margin: 0;
-  background: var(--bg);
-  color: var(--text);
-  font-family: Arial, sans-serif;
-  padding-bottom: 85px;
-}
-
-header {
-  padding: 22px 18px 16px;
-  text-align: center;
-  background: linear-gradient(135deg, #101812, #080a09);
-  border-bottom: 1px solid var(--border);
-}
-
-.logo {
-  color: var(--gold);
-  font-size: 29px;
-  font-weight: bold;
-  letter-spacing: 5px;
-}
-
-.subtitle {
-  color: var(--muted);
-  font-size: 10px;
-  letter-spacing: 3px;
-  margin-top: 5px;
-}
-
-main {
-  max-width: 700px;
-  margin: auto;
-  padding: 16px;
-}
-
-h2 {
-  color: var(--gold);
-  font-size: 21px;
-  margin: 12px 0 18px;
-}
-
-h3 {
-  color: var(--gold);
-  font-size: 16px;
-}
-
-.page {
-  display: none;
-}
-
-.page.active {
-  display: block;
-}
-
-.panel {
-  background: var(--panel);
-  border: 1px solid var(--border);
-  border-radius: 13px;
-  padding: 17px;
-  margin-bottom: 15px;
-}
-
-.hero {
-  background: linear-gradient(140deg, #1b2b20, #101511);
-  border: 1px solid #536447;
-  border-radius: 16px;
-  padding: 25px 19px;
-  margin-bottom: 18px;
-}
-
-.hero h2 {
-  font-size: 25px;
-  margin: 0 0 10px;
-}
-
-.hero p {
-  color: #c2c9c0;
-  line-height: 1.5;
-  font-size: 14px;
-}
-
-button {
-  background: var(--copper);
-  color: #111;
-  border: 0;
-  border-radius: 9px;
-  padding: 13px 17px;
-  font-size: 14px;
-  font-weight: bold;
-  cursor: pointer;
-}
-
-button.secondary {
-  background: var(--panel2);
-  color: var(--gold);
-  border: 1px solid var(--border);
-}
-
-button.danger {
-  background: var(--danger);
-  color: white;
-}
-
-button.full {
-  width: 100%;
-  margin-top: 12px;
-}
-
-label {
-  display: block;
-  color: var(--gold);
-  font-size: 13px;
-  margin: 15px 0 7px;
-}
-
-input, select, textarea {
-  width: 100%;
-  padding: 12px;
-  background: #0c110e;
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  color: var(--text);
-  font-size: 15px;
-}
-
-input:focus, select:focus, textarea:focus {
-  outline: 1px solid var(--copper);
-}
-
-textarea {
-  min-height: 85px;
-  resize: vertical;
-}
-
-.stats {
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 10px;
-}
-
-.stat {
-  background: var(--panel2);
-  padding: 15px;
-  border-radius: 10px;
-  border: 1px solid var(--border);
-}
-
-.stat strong {
-  display: block;
-  color: var(--gold);
-  font-size: 23px;
-  margin-bottom: 5px;
-}
-
-.stat span {
-  color: var(--muted);
-  font-size: 12px;
-}
-
-.catch-item {
-  background: var(--panel);
-  border: 1px solid var(--border);
-  border-radius: 12px;
-  padding: 14px;
-  margin-bottom: 13px;
-}
-
-.catch-item h3 {
-  margin: 0 0 9px;
-  font-size: 18px;
-}
-
-.catch-info {
-  color: #d1d7d0;
-  font-size: 13px;
-  line-height: 1.7;
-}
-
-.catch-photos {
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 7px;
-  margin-top: 12px;
-}
-
-.catch-photo {
-  width: 100%;
-  height: 145px;
-  object-fit: cover;
-  border-radius: 8px;
-  border: 1px solid var(--border);
-}
-
-.preview-grid {
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 9px;
-  margin-top: 12px;
-}
-
-.preview-item {
-  min-width: 0;
-}
-
-.preview-grid img {
-  width: 100%;
-  height: 120px;
-  object-fit: cover;
-  border-radius: 8px;
-  border: 1px solid var(--border);
-}
-
-.preview-item button {
-  padding: 8px;
-  font-size: 12px;
-}
-
-.actions {
-  display: flex;
-  gap: 8px;
-  margin-top: 12px;
-  flex-wrap: wrap;
-}
-
-.actions button {
-  flex: 1;
-  min-width: 100px;
-  padding: 10px;
-}
-
-.small {
-  color: var(--muted);
-  font-size: 12px;
-  line-height: 1.5;
-}
-
-nav {
-  position: fixed;
-  bottom: 0;
-  left: 0;
-  right: 0;
-  z-index: 10;
-  display: flex;
-  justify-content: space-around;
-  background: #101511;
-  border-top: 1px solid var(--border);
-  padding: 10px 3px;
-}
-
-nav button {
-  background: transparent;
-  color: var(--muted);
-  padding: 9px 5px;
-  font-size: 11px;
-  flex: 1;
-}
-
-nav button.active {
-  color: var(--gold);
-}
-
-.empty {
-  color: var(--muted);
-  text-align: center;
-  padding: 30px 10px;
-}
-
-.hidden {
-  display: none !important;
-}
-
+:root{--bg:#080a09;--panel:#121714;--panel2:#19211c;--copper:#c58b55;--gold:#d7ad79;--text:#f3f0e9;--muted:#9da69e;--border:#303b32;--danger:#c85c54}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:Arial,sans-serif;padding-bottom:85px}
+header{padding:22px 18px 16px;text-align:center;background:linear-gradient(135deg,#101812,#080a09);border-bottom:1px solid var(--border)}
+.logo{color:var(--gold);font-size:29px;font-weight:bold;letter-spacing:5px}
+.subtitle{color:var(--muted);font-size:10px;letter-spacing:3px;margin-top:5px}
+main{max-width:700px;margin:auto;padding:16px}
+h2{color:var(--gold);font-size:21px;margin:12px 0 18px}
+h3{color:var(--gold);font-size:16px}
+.page{display:none}.page.active{display:block}
+.panel{background:var(--panel);border:1px solid var(--border);border-radius:13px;padding:17px;margin-bottom:15px}
+.hero{background:linear-gradient(140deg,#1b2b20,#101511);border:1px solid #536447;border-radius:16px;padding:25px 19px;margin-bottom:18px}
+.hero h2{font-size:25px;margin:0 0 10px}.hero p{color:#c2c9c0;line-height:1.5;font-size:14px}
+button{background:var(--copper);color:#111;border:0;border-radius:9px;padding:13px 17px;font-size:14px;font-weight:bold;cursor:pointer}
+button.secondary{background:var(--panel2);color:var(--gold);border:1px solid var(--border)}
+button.danger{background:var(--danger);color:white}button.full{width:100%;margin-top:12px}
+button:disabled{opacity:.55;cursor:wait}
+label{display:block;color:var(--gold);font-size:13px;margin:15px 0 7px}
+input,select,textarea{width:100%;padding:12px;background:#0c110e;border:1px solid var(--border);border-radius:8px;color:var(--text);font-size:15px}
+input:focus,select:focus,textarea:focus{outline:1px solid var(--copper)}
+textarea{min-height:85px;resize:vertical}
+.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.stat{background:var(--panel2);padding:15px;border-radius:10px;border:1px solid var(--border)}
+.stat strong{display:block;color:var(--gold);font-size:23px;margin-bottom:5px}.stat span{color:var(--muted);font-size:12px}
+.catch-item{background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:14px;margin-bottom:13px}
+.catch-item h3{margin:0 0 9px;font-size:18px}
+.catch-info{color:#d1d7d0;font-size:13px;line-height:1.7}
+.catch-photos{display:grid;grid-template-columns:repeat(2,1fr);gap:7px;margin-top:12px}
+.catch-photo{width:100%;height:145px;object-fit:cover;border-radius:8px;border:1px solid var(--border)}
+.preview-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:9px;margin-top:12px}
+.preview-item{min-width:0}.preview-grid img{width:100%;height:120px;object-fit:cover;border-radius:8px;border:1px solid var(--border)}
+.preview-item button{padding:8px;font-size:12px}
+.actions{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}.actions button{flex:1;min-width:100px;padding:10px}
+.small{color:var(--muted);font-size:12px;line-height:1.5}
+nav{position:fixed;bottom:0;left:0;right:0;z-index:10;display:flex;justify-content:space-around;background:#101511;border-top:1px solid var(--border);padding:10px 3px}
+nav button{background:transparent;color:var(--muted);padding:9px 3px;font-size:10px;flex:1}
+nav button.active{color:var(--gold)}
+.empty{color:var(--muted);text-align:center;padding:30px 10px}.hidden{display:none!important}
+.chart-wrap{background:var(--panel2);border:1px solid var(--border);border-radius:10px;padding:10px;margin:12px 0;overflow:hidden}
+.chart-wrap canvas{display:block;width:100%;height:220px}
+.legend{display:flex;gap:14px;flex-wrap:wrap;color:var(--muted);font-size:11px;margin:7px 3px}
+.legend span:before{content:"";display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--copper);margin-right:5px}
+.weather-box{margin-top:12px;padding:12px;background:#17231b;border:1px solid #40513e;border-radius:9px;color:#d9e0d7;font-size:12px;line-height:1.7}
+.weather-box strong{color:var(--gold)}
+.inline-row{display:flex;gap:8px;align-items:center}.inline-row button{white-space:nowrap;padding:12px}
+@media(max-width:390px){nav button{font-size:9px;padding-left:1px;padding-right:1px}.stat strong{font-size:20px}}
 </style>
 </head>
-
 <body>
-
-<header>
-  <div class="logo">WILDORA</div>
-  <div class="subtitle">ANGLING · THE OUTDOOR COMMUNITY</div>
-</header>
-
+<header><div class="logo">WILDORA</div><div class="subtitle">ANGLING · THE OUTDOOR COMMUNITY</div></header>
 <main>
-
 <section id="home" class="page active">
-  <div class="hero">
-    <h2>Explore. Experience. Compete.</h2>
-    <p>Dein digitales Fangbuch. Halte deine Fänge fest, dokumentiere deine Erlebnisse und behalte deine persönlichen Rekorde im Blick.</p>
-    <button onclick="showPage('add')">+ Fang eintragen</button>
-  </div>
-
+  <div class="hero"><h2>Explore. Experience. Compete.</h2><p>Dein digitales Fangbuch. Halte deine Fänge fest, dokumentiere deine Erlebnisse und behalte deine persönlichen Rekorde im Blick.</p><button onclick="showPage('add')">+ Fang eintragen</button></div>
   <h2>Deine Übersicht</h2>
-
   <div class="stats">
-    <div class="stat">
-      <strong id="totalCatches">0</strong>
-      <span>Gespeicherte Fänge</span>
-    </div>
-    <div class="stat">
-      <strong id="totalWeight">0 kg</strong>
-      <span>Gesamtgewicht</span>
-    </div>
-    <div class="stat">
-      <strong id="biggestFish">–</strong>
-      <span>Schwerster Fang</span>
-    </div>
-    <div class="stat">
-      <strong id="longestFish">–</strong>
-      <span>Längster Fang</span>
+    <div class="stat"><strong id="totalCatches">0</strong><span>Gespeicherte Fänge</span></div>
+    <div class="stat"><strong id="totalWeight">0 kg</strong><span>Gesamtgewicht</span></div>
+    <div class="stat"><strong id="biggestFish">–</strong><span>Schwerster Fang</span></div>
+    <div class="stat"><strong id="longestFish">–</strong><span>Längster Fang</span></div>
+  </div>
+  <h2>Letzter Fang</h2><div id="latestCatch" class="panel empty">Noch keine Fänge gespeichert.</div>
+</section>
+<section id="book" class="page"><h2>Mein Fangbuch</h2><div id="catchList"></div></section>
+<section id="statsPage" class="page">
+  <h2>Meine Fangstatistik</h2>
+  <div class="panel">
+    <label for="statsYear">Auswertungsjahr</label><select id="statsYear" onchange="renderStatistics()"></select>
+    <div class="stats">
+      <div class="stat"><strong id="yearCatches">0</strong><span>Fänge im Jahr</span></div>
+      <div class="stat"><strong id="yearWeight">0 kg</strong><span>Gewicht im Jahr</span></div>
+      <div class="stat"><strong id="averageWeight">–</strong><span>Ø Gewicht pro Fang</span></div>
+      <div class="stat"><strong id="speciesCount">0</strong><span>Fischarten</span></div>
     </div>
   </div>
-
-  <h2>Letzter Fang</h2>
-  <div id="latestCatch" class="panel empty">Noch keine Fänge gespeichert.</div>
+  <div class="panel"><h3>Fänge im Jahresverlauf</h3><div class="small">Anzahl gespeicherter Fische pro Monat.</div><div class="chart-wrap"><canvas id="catchChart" aria-label="Fänge pro Monat"></canvas></div></div>
+  <div class="panel"><h3>Fänge nach Fischart</h3><div id="speciesStats" class="small">Noch keine Daten vorhanden.</div></div>
+  <div class="panel"><h3>Wetter und Fänge</h3><div class="small">Hier siehst du, bei welchen Wetterbedingungen du Fische gefangen hast. Die Auswertung nutzt nur Fänge mit gespeicherten Wetterdaten.</div><div id="weatherStats" class="small" style="margin-top:10px">Noch keine Wetterdaten vorhanden.</div></div>
 </section>
-
-
-<section id="book" class="page">
-  <h2>Mein Fangbuch</h2>
-  <div id="catchList"></div>
-</section>
-
-
 <section id="add" class="page">
   <h2 id="formTitle">Neuen Fang eintragen</h2>
-
-  <div class="panel">
-    <form id="catchForm">
-
-      <label for="fish">Fischart *</label>
-      <select id="fish" required>
-        <option value="">Fischart auswählen</option>
-        <option>Hecht</option>
-        <option>Zander</option>
-        <option>Barsch</option>
-        <option>Karpfen</option>
-        <option>Schleie</option>
-        <option>Wels</option>
-        <option>Forelle</option>
-        <option>Regenbogenforelle</option>
-        <option>Aal</option>
-        <option>Brasse</option>
-        <option>Rapfen</option>
-        <option>Dorsch</option>
-        <option>Meerforelle</option>
-        <option>Lachs</option>
-        <option>Sonstige Fischart</option>
-      </select>
-
-      <label for="weight">Gewicht in kg</label>
-      <input id="weight" type="number" min="0" step="0.001" placeholder="z. B. 4.250">
-
-      <label for="length">Länge in cm</label>
-      <input id="length" type="number" min="0" step="0.1" placeholder="z. B. 72">
-
-      <label for="date">Fangdatum *</label>
-      <input id="date" type="date" required>
-
-      <label for="time">Uhrzeit</label>
-      <input id="time" type="time">
-
-      <label for="location">Gewässer / Fangort</label>
-      <input id="location" type="text" placeholder="Name des Gewässers">
-
-      <label for="method">Angeltechnik</label>
-      <select id="method">
-        <option value="">Bitte auswählen</option>
-        <option>Spinnfischen</option>
-        <option>Feedern</option>
-        <option>Posenangeln</option>
-        <option>Grundangeln</option>
-        <option>Karpfenangeln</option>
-        <option>Fliegenfischen</option>
-        <option>Schleppangeln</option>
-        <option>Vertikalangeln</option>
-        <option>Meeresangeln</option>
-        <option>Sonstige Technik</option>
-      </select>
-
-      <label for="bait">Köderart</label>
-      <select id="bait">
-        <option value="">Bitte auswählen</option>
-        <option>Gummifisch</option>
-        <option>Wobbler</option>
-        <option>Spinner</option>
-        <option>Blattblinker</option>
-        <option>Jerkbait</option>
-        <option>Twister</option>
-        <option>Boilie</option>
-        <option>Mais</option>
-        <option>Made</option>
-        <option>Wurm</option>
-        <option>Köderfisch</option>
-        <option>Futterkorb / Futter</option>
-        <option>Fliege</option>
-        <option>Sonstiger Köder</option>
-      </select>
-
-      <label for="baitDetails">Genaue Köderbeschreibung</label>
-      <input id="baitDetails" type="text" placeholder="z. B. Gummifisch, 12 cm, Motoroil">
-
-      <label>Fangfotos (maximal 5)</label>
-
-      <button type="button" class="full" onclick="document.getElementById('cameraPhoto').click()">
-        Foto mit Kamera aufnehmen
-      </button>
-
-      <input
-        id="cameraPhoto"
-        type="file"
-        accept="image/*"
-        capture="environment"
-        hidden
-      >
-
-      <button type="button" class="full secondary" onclick="document.getElementById('galleryPhoto').click()">
-        Bilder aus Galerie auswählen
-      </button>
-
-      <input
-        id="galleryPhoto"
-        type="file"
-        accept="image/*"
-        multiple
-        hidden
-      >
-
-      <div class="small">
-        Kamera und Galerie können kombiniert werden. Insgesamt maximal fünf Fotos.
-      </div>
-
-      <div id="preview" class="preview-grid"></div>
-
-      <label for="notes">Weitere Notizen</label>
-      <textarea id="notes" placeholder="Wetter, Bedingungen, Besonderheiten ..."></textarea>
-
-      <button class="full" type="submit" id="saveButton">Fang speichern</button>
-
-      <button class="full secondary hidden" type="button" id="cancelEdit" onclick="cancelEditing()">
-        Bearbeitung abbrechen
-      </button>
-
-    </form>
-  </div>
+  <div class="panel"><form id="catchForm">
+    <label for="fish">Fischart *</label><select id="fish" required><option value="">Fischart auswählen</option><option>Hecht</option><option>Zander</option><option>Barsch</option><option>Karpfen</option><option>Schleie</option><option>Wels</option><option>Forelle</option><option>Regenbogenforelle</option><option>Aal</option><option>Brasse</option><option>Rapfen</option><option>Dorsch</option><option>Meerforelle</option><option>Lachs</option><option>Sonstige Fischart</option></select>
+    <label for="weight">Gewicht in kg</label><input id="weight" type="number" min="0" step="0.001" placeholder="z. B. 4.250">
+    <label for="length">Länge in cm</label><input id="length" type="number" min="0" step="0.1" placeholder="z. B. 72">
+    <label for="date">Fangdatum *</label><input id="date" type="date" required>
+    <label for="time">Uhrzeit</label><input id="time" type="time">
+    <label for="location">Gewässer / Fangort</label><input id="location" type="text" placeholder="Name des Gewässers">
+    <button type="button" class="full secondary" id="locationButton" onclick="captureLocation()">GPS-Standort für diesen Fang erfassen</button>
+    <div id="locationStatus" class="small" style="margin-top:7px">GPS ist freiwillig. Der Standort wird nur nach deiner Freigabe erfasst.</div>
+    <label for="method">Angeltechnik</label><select id="method"><option value="">Bitte auswählen</option><option>Spinnfischen</option><option>Feedern</option><option>Posenangeln</option><option>Grundangeln</option><option>Karpfenangeln</option><option>Fliegenfischen</option><option>Schleppangeln</option><option>Vertikalangeln</option><option>Meeresangeln</option><option>Sonstige Technik</option></select>
+    <label for="bait">Köderart</label><select id="bait"><option value="">Bitte auswählen</option><option>Gummifisch</option><option>Wobbler</option><option>Spinner</option><option>Blattblinker</option><option>Jerkbait</option><option>Twister</option><option>Boilie</option><option>Mais</option><option>Made</option><option>Wurm</option><option>Köderfisch</option><option>Futterkorb / Futter</option><option>Fliege</option><option>Sonstiger Köder</option></select>
+    <label for="baitDetails">Genaue Köderbeschreibung</label><input id="baitDetails" type="text" placeholder="z. B. Gummifisch, 12 cm, Motoroil">
+    <label>Fangfotos (maximal 5)</label>
+    <button type="button" class="full" onclick="document.getElementById('cameraPhoto').click()">Foto mit Kamera aufnehmen</button><input id="cameraPhoto" type="file" accept="image/*" capture="environment" hidden>
+    <button type="button" class="full secondary" onclick="document.getElementById('galleryPhoto').click()">Bilder aus Galerie auswählen</button><input id="galleryPhoto" type="file" accept="image/*" multiple hidden>
+    <div class="small">Kamera und Galerie können kombiniert werden. Insgesamt maximal fünf Fotos.</div><div id="preview" class="preview-grid"></div>
+    <label for="notes">Weitere Notizen</label><textarea id="notes" placeholder="Wetter, Bedingungen, Besonderheiten ..."></textarea>
+    <button class="full" type="submit" id="saveButton">Fang speichern</button>
+    <button class="full secondary hidden" type="button" id="cancelEdit" onclick="cancelEditing()">Bearbeitung abbrechen</button>
+  </form></div>
 </section>
-
-
 <section id="profile" class="page">
   <h2>Mein Profil</h2>
-
-  <div class="panel">
-    <label for="anglerName">Anglername</label>
-    <input id="anglerName" type="text" placeholder="Dein Name">
-
-    <label for="country">Land</label>
-    <input id="country" type="text" placeholder="z. B. Deutschland">
-
-    <label for="anglerSince">Angler seit</label>
-    <input id="anglerSince" type="number" min="1900" max="2100" placeholder="z. B. 2010">
-
-    <button class="full" onclick="saveProfile()">Profil speichern</button>
-  </div>
-
-  <div class="panel">
-    <h3>Datenspeicherung</h3>
-    <p class="small">
-      Deine aktuellen Fänge und Profildaten werden lokal in diesem Browser auf deinem Gerät gespeichert. Sie werden noch nicht automatisch auf einen Server übertragen oder zwischen Geräten synchronisiert.
-    </p>
-  </div>
+  <div class="panel"><label for="anglerName">Anglername</label><input id="anglerName" type="text" placeholder="Dein Name"><label for="country">Land</label><input id="country" type="text" placeholder="z. B. Deutschland"><label for="anglerSince">Angler seit</label><input id="anglerSince" type="number" min="1900" max="2100" placeholder="z. B. 2010"><button class="full" onclick="saveProfile()">Profil speichern</button></div>
+  <div class="panel"><h3>Datenspeicherung</h3><p class="small">Deine Fänge, Fotos und Profildaten werden lokal in diesem Browser auf deinem Gerät gespeichert. Es gibt noch keine automatische Serversicherung oder Synchronisierung zwischen Geräten. Für Wetterdaten wird beim Abruf eine Anfrage an Open-Meteo gesendet. GPS wird nur nach deiner Freigabe verwendet.</p></div>
 </section>
-
 </main>
-
-
 <nav>
   <button class="active" data-page="home" onclick="showPage('home')">Start</button>
   <button data-page="book" onclick="showPage('book')">Fangbuch</button>
+  <button data-page="statsPage" onclick="showPage('statsPage')">Statistik</button>
   <button data-page="add" onclick="showPage('add')">+ Fang</button>
   <button data-page="profile" onclick="showPage('profile')">Profil</button>
 </nav>
-
-
 <script>
-
-const STORAGE_KEY = "wildora_catches";
-const PROFILE_KEY = "wildora_profile";
-
-let catches = loadCatches();
-let editingId = null;
-let selectedImages = [];
-
-
-function loadCatches() {
-  try {
-    const data = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
-    return Array.isArray(data) ? data : [];
-  } catch (error) {
-    return [];
-  }
-}
-
-
-function saveCatches() {
-  try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(catches));
-    return true;
-  } catch (error) {
-    alert("Speichern nicht möglich. Möglicherweise ist der Speicherplatz voll. Bitte verwende kleinere Fotos.");
-    return false;
-  }
-}
-
-
-function escapeHTML(value) {
-  return String(value ?? "").replace(/[&<>"']/g, function(char) {
-    return {
-      "&": "&amp;",
-      "<": "&lt;",
-      ">": "&gt;",
-      '"': "&quot;",
-      "'": "&#039;"
-    }[char];
-  });
-}
-
-
-function showPage(page) {
-  document.querySelectorAll(".page").forEach(section => {
-    section.classList.remove("active");
-  });
-
-  document.getElementById(page).classList.add("active");
-
-  document.querySelectorAll("nav button").forEach(button => {
-    button.classList.toggle("active", button.dataset.page === page);
-  });
-
-  updateDisplay();
-}
-
-
-function formatNumber(value, decimals = 2) {
-  const number = Number(value);
-
-  if (!Number.isFinite(number)) return "0";
-
-  return number.toLocaleString("de-DE", {
-    minimumFractionDigits: 0,
-    maximumFractionDigits: decimals
-  });
-}
-
-
-function getImages(catchItem) {
-  if (Array.isArray(catchItem.images)) {
-    return catchItem.images;
-  }
-
-  return catchItem.image ? [catchItem.image] : [];
-}
-
-
-function renderCatch(c) {
-  const images = getImages(c);
-
-  return `
-    <div class="catch-item">
-      <h3>${escapeHTML(c.fish || "Unbekannte Fischart")}</h3>
-
-      <div class="catch-info">
-        <strong>Gewicht:</strong> ${c.weight ? escapeHTML(c.weight) + " kg" : "Keine Angabe"}<br>
-        <strong>Länge:</strong> ${c.length ? escapeHTML(c.length) + " cm" : "Keine Angabe"}<br>
-        <strong>Datum:</strong> ${escapeHTML(c.date || "Keine Angabe")}<br>
-        <strong>Uhrzeit:</strong> ${escapeHTML(c.time || "Keine Angabe")}<br>
-        <strong>Gewässer:</strong> ${escapeHTML(c.location || "Keine Angabe")}<br>
-        <strong>Angeltechnik:</strong> ${escapeHTML(c.method || "Nicht angegeben")}<br>
-        <strong>Köder:</strong> ${escapeHTML(c.bait || "Nicht angegeben")}<br>
-        <strong>Köderdetails:</strong> ${escapeHTML(c.baitDetails || "Keine Angabe")}
-      </div>
-
-      ${images.length ? `
-        <div class="catch-photos">
-          ${images.map(img => `
-            <img class="catch-photo" src="${img}" alt="Fangfoto">
-          `).join("")}
-        </div>
-      ` : ""}
-
-      ${c.notes ? `<p class="catch-info">${escapeHTML(c.notes)}</p>` : ""}
-
-      <div class="actions">
-        <button class="secondary" onclick="editCatch(${Number(c.id)})">Bearbeiten</button>
-        <button class="danger" onclick="deleteCatch(${Number(c.id)})">Löschen</button>
-      </div>
-    </div>
-  `;
-}
-
-
-function updateDisplay() {
-  document.getElementById("totalCatches").textContent = catches.length;
-
-  const totalWeight = catches.reduce((sum, c) => {
-    return sum + (Number(c.weight) || 0);
-  }, 0);
-
-  document.getElementById("totalWeight").textContent =
-    formatNumber(totalWeight, 2) + " kg";
-
-  const withWeight = catches.filter(c => Number(c.weight) > 0);
-  const withLength = catches.filter(c => Number(c.length) > 0);
-
-  const biggest = withWeight.length
-    ? withWeight.reduce((a, b) => Number(a.weight) > Number(b.weight) ? a : b)
-    : null;
-
-  const longest = withLength.length
-    ? withLength.reduce((a, b) => Number(a.length) > Number(b.length) ? a : b)
-    : null;
-
-  document.getElementById("biggestFish").textContent =
-    biggest ? formatNumber(biggest.weight, 2) + " kg" : "–";
-
-  document.getElementById("longestFish").textContent =
-    longest ? formatNumber(longest.length, 1) + " cm" : "–";
-
-  const list = document.getElementById("catchList");
-
-  if (!catches.length) {
-    list.innerHTML = '<div class="panel empty">Noch keine Fänge gespeichert.</div>';
-  } else {
-    list.innerHTML = [...catches]
-      .sort((a, b) => Number(b.id) - Number(a.id))
-      .map(renderCatch)
-      .join("");
-  }
-
-  const latest = document.getElementById("latestCatch");
-
-  if (!catches.length) {
-    latest.className = "panel empty";
-    latest.textContent = "Noch keine Fänge gespeichert.";
-  } else {
-    const newest = [...catches].sort((a, b) => Number(b.id) - Number(a.id))[0];
-    latest.className = "";
-    latest.innerHTML = renderCatch(newest);
-  }
-}
-
-
-function compressImage(file) {
-  return new Promise((resolve, reject) => {
-    const reader = new FileReader();
-
-    reader.onload = event => {
-      const image = new Image();
-
-      image.onload = () => {
-        const maxSize = 1200;
-        let width = image.width;
-        let height = image.height;
-
-        if (width > maxSize || height > maxSize) {
-          const scale = Math.min(maxSize / width, maxSize / height);
-          width = Math.round(width * scale);
-          height = Math.round(height * scale);
-        }
-
-        const canvas = document.createElement("canvas");
-        canvas.width = width;
-        canvas.height = height;
-
-        const context = canvas.getContext("2d");
-        context.drawImage(image, 0, 0, width, height);
-
-        resolve(canvas.toDataURL("image/jpeg", 0.60));
-      };
-
-      image.onerror = reject;
-      image.src = event.target.result;
-    };
-
-    reader.onerror = reject;
-    reader.readAsDataURL(file);
-  });
-}
-
-
-/* KAMERA UND GALERIE */
-
-
-async function addSelectedPhotos(files) {
-  const remaining = 5 - selectedImages.length;
-
-  if (remaining <= 0) {
-    alert("Du kannst maximal fünf Fotos hinzufügen.");
-    return;
-  }
-
-  const allFiles = Array.from(files || []);
-  const newFiles = allFiles.slice(0, remaining);
-
-  if (allFiles.length > remaining) {
-    alert("Es können nur noch " + remaining + " Foto(s) hinzugefügt werden.");
-  }
-
-  try {
-    for (const file of newFiles) {
-      if (!file.type.startsWith("image/")) continue;
-
-      const compressed = await compressImage(file);
-      selectedImages.push(compressed);
-    }
-
-    updatePhotoPreview();
-
-  } catch (error) {
-    alert("Ein Foto konnte nicht geladen werden.");
-  }
-}
-
-
-function updatePhotoPreview() {
-  document.getElementById("preview").innerHTML =
-    selectedImages.map((src, index) => `
-      <div class="preview-item">
-        <img src="${src}" alt="Fangfoto">
-        <button
-          type="button"
-          class="danger full"
-          onclick="removePhoto(${index})">
-          Entfernen
-        </button>
-      </div>
-    `).join("");
-}
-
-
-function removePhoto(index) {
-  selectedImages.splice(index, 1);
-  updatePhotoPreview();
-}
-
-
-document.getElementById("cameraPhoto").addEventListener("change", function() {
-  addSelectedPhotos(this.files);
-  this.value = "";
-});
-
-
-document.getElementById("galleryPhoto").addEventListener("change", function() {
-  addSelectedPhotos(this.files);
-  this.value = "";
-});
-
-
-/* FANG SPEICHERN */
-
-
-document.getElementById("catchForm").addEventListener("submit", function(event) {
-  event.preventDefault();
-
-  const fish = document.getElementById("fish").value;
-  const weight = document.getElementById("weight").value;
-  const length = document.getElementById("length").value;
-  const date = document.getElementById("date").value;
-  const time = document.getElementById("time").value;
-  const location = document.getElementById("location").value.trim();
-  const method = document.getElementById("method").value;
-  const bait = document.getElementById("bait").value;
-  const baitDetails = document.getElementById("baitDetails").value.trim();
-  const notes = document.getElementById("notes").value.trim();
-
-  if (!fish || !date) {
-    alert("Bitte mindestens Fischart und Fangdatum eintragen.");
-    return;
-  }
-
-  const oldCatch = editingId !== null
-    ? catches.find(c => Number(c.id) === Number(editingId))
-    : null;
-
-  const images = selectedImages.length
-    ? selectedImages
-    : (oldCatch ? getImages(oldCatch) : []);
-
-  const newCatch = {
-    id: editingId !== null ? editingId : Date.now(),
-    fish,
-    weight,
-    length,
-    date,
-    time,
-    location,
-    method,
-    bait,
-    baitDetails,
-    notes,
-    images
-  };
-
-  const previous = [...catches];
-
-  if (editingId !== null) {
-    catches = catches.map(c =>
-      Number(c.id) === Number(editingId) ? newCatch : c
-    );
-  } else {
-    catches.unshift(newCatch);
-  }
-
-  if (!saveCatches()) {
-    catches = previous;
-    return;
-  }
-
-  resetForm();
-  updateDisplay();
-  showPage("book");
-
-  alert(editingId === null
-    ? "Fang wurde gespeichert."
-    : "Fang wurde aktualisiert.");
-});
-
-
-/* FANG BEARBEITEN */
-
-
-function editCatch(id) {
-  const c = catches.find(item => Number(item.id) === Number(id));
-  if (!c) return;
-
-  editingId = c.id;
-
-  document.getElementById("fish").value = c.fish || "";
-  document.getElementById("weight").value = c.weight || "";
-  document.getElementById("length").value = c.length || "";
-  document.getElementById("date").value = c.date || "";
-  document.getElementById("time").value = c.time || "";
-  document.getElementById("location").value = c.location || "";
-  document.getElementById("method").value = c.method || "";
-  document.getElementById("bait").value = c.bait || "";
-  document.getElementById("baitDetails").value = c.baitDetails || "";
-  document.getElementById("notes").value = c.notes || "";
-
-  selectedImages = getImages(c);
-
-  updatePhotoPreview();
-
-  document.getElementById("formTitle").textContent = "Fang bearbeiten";
-  document.getElementById("saveButton").textContent = "Änderungen speichern";
-  document.getElementById("cancelEdit").classList.remove("hidden");
-
-  document.getElementById("cameraPhoto").value = "";
-  document.getElementById("galleryPhoto").value = "";
-
-  showPage("add");
-}
-
-
-/* FANG LÖSCHEN */
-
-
-function deleteCatch(id) {
-  if (!confirm("Möchtest du diesen Fang wirklich löschen?")) return;
-
-  const previous = [...catches];
-
-  catches = catches.filter(c => Number(c.id) !== Number(id));
-
-  if (!saveCatches()) {
-    catches = previous;
-    return;
-  }
-
-  updateDisplay();
-}
-
-
-/* FORMULAR ZURÜCKSETZEN */
-
-
-function resetForm() {
-  document.getElementById("catchForm").reset();
-
-  document.getElementById("preview").innerHTML = "";
-  document.getElementById("formTitle").textContent = "Neuen Fang eintragen";
-  document.getElementById("saveButton").textContent = "Fang speichern";
-  document.getElementById("cancelEdit").classList.add("hidden");
-
-  selectedImages = [];
-  editingId = null;
-
-  document.getElementById("date").value =
-    new Date().toISOString().slice(0, 10);
-}
-
-
-function cancelEditing() {
-  resetForm();
-  showPage("book");
-}
-
-
-/* PROFIL */
-
-
-function saveProfile() {
-  const profile = {
-    name: document.getElementById("anglerName").value.trim(),
-    country: document.getElementById("country").value.trim(),
-    since: document.getElementById("anglerSince").value
-  };
-
-  try {
-    localStorage.setItem(PROFILE_KEY, JSON.stringify(profile));
-    alert("Profil gespeichert.");
-  } catch (error) {
-    alert("Profil konnte nicht gespeichert werden.");
-  }
-}
-
-
-function loadProfile() {
-  try {
-    const profile = JSON.parse(localStorage.getItem(PROFILE_KEY) || "{}");
-
-    document.getElementById("anglerName").value = profile.name || "";
-    document.getElementById("country").value = profile.country || "";
-    document.getElementById("anglerSince").value = profile.since || "";
-
-  } catch (error) {
-    // Profil bleibt leer, falls gespeicherte Daten nicht lesbar sind.
-  }
-}
-
-
-/* APP STARTEN */
-
-
-resetForm();
-loadProfile();
-updateDisplay();
-
+const STORAGE_KEY="wildora_catches",PROFILE_KEY="wildora_profile";
+let catches=loadCatches(),editingId=null,selectedImages=[],pendingCoordinates=null;
+function loadCatches(){try{const data=JSON.parse(localStorage.getItem(STORAGE_KEY)||"[]");return Array.isArray(data)?data:[]}catch(e){return[]}}
+function saveCatches(){try{localStorage.setItem(STORAGE_KEY,JSON.stringify(catches));return true}catch(e){alert("Speichern nicht möglich. Möglicherweise ist der Speicherplatz voll. Bitte verwende kleinere Fotos.");return false}}
+function escapeHTML(value){return String(value??"").replace(/[&<>"']/g,char=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"}[char]))}
+function showPage(page){document.querySelectorAll(".page").forEach(s=>s.classList.remove("active"));document.getElementById(page).classList.add("active");document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("active",b.dataset.page===page));updateDisplay();if(page==="statsPage")renderStatistics()}
+function formatNumber(value,decimals=2){const n=Number(value);if(!Number.isFinite(n))return"0";return n.toLocaleString("de-DE",{minimumFractionDigits:0,maximumFractionDigits:decimals})}
+function getImages(c){if(Array.isArray(c.images))return c.images;return c.image?[c.image]:[]}
+function weatherMarkup(w){if(!w)return'<div class="small">Für diesen Fang sind keine Wetterdaten gespeichert.</div>';return`<div class="weather-box"><strong>Wetter beim Fang</strong><br>Temperatur: ${escapeHTML(w.temperature??"–")} °C · Wind: ${escapeHTML(w.windSpeed??"–")} km/h<br>Windrichtung: ${escapeHTML(w.windDirection??"–")}° · Luftdruck: ${escapeHTML(w.pressure??"–")} hPa<br>Niederschlag: ${escapeHTML(w.precipitation??"–")} mm · Bewölkung: ${escapeHTML(w.cloudCover??"–")} %<br><span class="small">Quelle: Open-Meteo · ${w.historical?"Historische Wetterdaten":"Wetterdaten"}${w.approximate?" · Standort über Ortsname angenähert":""}</span></div>`}
+function renderCatch(c){const images=getImages(c);return`<div class="catch-item"><h3>${escapeHTML(c.fish||"Unbekannte Fischart")}</h3><div class="catch-info"><strong>Gewicht:</strong> ${c.weight?escapeHTML(c.weight)+" kg":"Keine Angabe"}<br><strong>Länge:</strong> ${c.length?escapeHTML(c.length)+" cm":"Keine Angabe"}<br><strong>Datum:</strong> ${escapeHTML(c.date||"Keine Angabe")}<br><strong>Uhrzeit:</strong> ${escapeHTML(c.time||"Keine Angabe")}<br><strong>Gewässer:</strong> ${escapeHTML(c.location||"Keine Angabe")}<br><strong>Angeltechnik:</strong> ${escapeHTML(c.method||"Nicht angegeben")}<br><strong>Köder:</strong> ${escapeHTML(c.bait||"Nicht angegeben")}<br><strong>Köderdetails:</strong> ${escapeHTML(c.baitDetails||"Keine Angabe")}</div>${images.length?`<div class="catch-photos">${images.map(img=>`<img class="catch-photo" src="${img}" alt="Fangfoto">`).join("")}</div>`:""}${weatherMarkup(c.weather)}${c.notes?`<p class="catch-info">${escapeHTML(c.notes)}</p>`:""}<div class="actions"><button class="secondary" onclick="editCatch(${Number(c.id)})">Bearbeiten</button><button class="danger" onclick="deleteCatch(${Number(c.id)})">Löschen</button></div></div>`}
+function updateDisplay(){document.getElementById("totalCatches").textContent=catches.length;const totalWeight=catches.reduce((s,c)=>s+(Number(c.weight)||0),0);document.getElementById("totalWeight").textContent=formatNumber(totalWeight,2)+" kg";const ww=catches.filter(c=>Number(c.weight)>0),ll=catches.filter(c=>Number(c.length)>0);const biggest=ww.length?ww.reduce((a,b)=>Number(a.weight)>Number(b.weight)?a:b):null;const longest=ll.length?ll.reduce((a,b)=>Number(a.length)>Number(b.length)?a:b):null;document.getElementById("biggestFish").textContent=biggest?formatNumber(biggest.weight,2)+" kg":"–";document.getElementById("longestFish").textContent=longest?formatNumber(longest.length,1)+" cm":"–";const list=document.getElementById("catchList");list.innerHTML=catches.length?[...catches].sort((a,b)=>Number(b.id)-Number(a.id)).map(renderCatch).join(""):'<div class="panel empty">Noch keine Fänge gespeichert.</div>';const latest=document.getElementById("latestCatch");if(!catches.length){latest.className="panel empty";latest.textContent="Noch keine Fänge gespeichert."}else{const newest=[...catches].sort((a,b)=>Number(b.id)-Number(a.id))[0];latest.className="";latest.innerHTML=renderCatch(newest)}}
+function compressImage(file){return new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=e=>{const image=new Image();image.onload=()=>{const max=1200;let w=image.width,h=image.height;if(w>max||h>max){const scale=Math.min(max/w,max/h);w=Math.round(w*scale);h=Math.round(h*scale)}const canvas=document.createElement("canvas");canvas.width=w;canvas.height=h;canvas.getContext("2d").drawImage(image,0,0,w,h);resolve(canvas.toDataURL("image/jpeg",.60))};image.onerror=reject;image.src=e.target.result};reader.onerror=reject;reader.readAsDataURL(file)})}
+async function addSelectedPhotos(files){const remaining=5-selectedImages.length;if(remaining<=0){alert("Du kannst maximal fünf Fotos hinzufügen.");return}const all=Array.from(files||[]),newFiles=all.slice(0,remaining);if(all.length>remaining)alert("Es können nur noch "+remaining+" Foto(s) hinzugefügt werden.");try{for(const file of newFiles){if(file.type.startsWith("image/"))selectedImages.push(await compressImage(file))}updatePhotoPreview()}catch(e){alert("Ein Foto konnte nicht geladen werden.")}}
+function updatePhotoPreview(){document.getElementById("preview").innerHTML=selectedImages.map((src,i)=>`<div class="preview-item"><img src="${src}" alt="Fangfoto"><button type="button" class="danger full" onclick="removePhoto(${i})">Entfernen</button></div>`).join("")}
+function removePhoto(i){selectedImages.splice(i,1);updatePhotoPreview()}
+document.getElementById("cameraPhoto").addEventListener("change",function(){addSelectedPhotos(this.files);this.value=""});
+document.getElementById("galleryPhoto").addEventListener("change",function(){addSelectedPhotos(this.files);this.value=""});
+function captureLocation(){const status=document.getElementById("locationStatus"),button=document.getElementById("locationButton");if(!navigator.geolocation){status.textContent="GPS wird von diesem Browser nicht unterstützt.";return}button.disabled=true;status.textContent="Standort wird ermittelt …";navigator.geolocation.getCurrentPosition(pos=>{pendingCoordinates={latitude:pos.coords.latitude,longitude:pos.coords.longitude};status.textContent="GPS-Standort erfasst. Er wird mit diesem Fang gespeichert.";button.disabled=false},err=>{status.textContent=err.code===1?"Standortfreigabe verweigert. Du kannst den Fang trotzdem speichern.":"Standort konnte nicht ermittelt werden. Bitte GPS aktivieren und erneut versuchen.";button.disabled=false},{enableHighAccuracy:true,timeout:15000,maximumAge:60000})}
+async function geocodeLocation(name){if(!name)return null;try{const url="https://geocoding-api.open-meteo.com/v1/search?name="+encodeURIComponent(name)+"&count=1&language=de&format=json";const r=await fetch(url);if(!r.ok)return null;const d=await r.json();if(!d.results||!d.results.length)return null;return{latitude:d.results[0].latitude,longitude:d.results[0].longitude,approximate:true}}catch(e){return null}}
+async function fetchWeather(date,time,coords){if(!coords)return null;try{const day=date;const url="https://archive-api.open-meteo.com/v1/archive?latitude="+encodeURIComponent(coords.latitude)+"&longitude="+encodeURIComponent(coords.longitude)+"&start_date="+day+"&end_date="+day+"&hourly=temperature_2m,precipitation,wind_speed_10m,wind_direction_10m,pressure_msl,cloud_cover&timezone=auto";const response=await fetch(url);if(!response.ok)throw new Error("Wetterdienst nicht erreichbar");const data=await response.json();if(!data.hourly||!data.hourly.time||!data.hourly.time.length)return null;let index=0;if(time){const target=Date.parse(day+"T"+time+":00");let best=Infinity;data.hourly.time.forEach((stamp,i)=>{const diff=Math.abs(Date.parse(stamp)-target);if(diff<best){best=diff;index=i}})}else{index=12}const val=k=>data.hourly[k]&&data.hourly[k][index]!=null?Math.round(data.hourly[k][index]*10)/10:null;return{temperature:val("temperature_2m"),precipitation:val("precipitation"),windSpeed:val("wind_speed_10m"),windDirection:val("wind_direction_10m"),pressure:val("pressure_msl"),cloudCover:val("cloud_cover"),latitude:coords.latitude,longitude:coords.longitude,historical:true,approximate:!!coords.approximate,source:"Open-Meteo",savedAt:new Date().toISOString()}}catch(e){return null}}
+async function getWeatherForCatch(date,time,location,oldCatch){if(oldCatch&&oldCatch.weather&&oldCatch.date===date&&oldCatch.location===location&&oldCatch.time===time)return oldCatch.weather;let coords=pendingCoordinates;if(!coords&&oldCatch&&oldCatch.coordinates&&oldCatch.date===date&&oldCatch.location===location)coords=oldCatch.coordinates;if(!coords&&location)coords=await geocodeLocation(location);if(!coords)return null;const weather=await fetchWeather(date,time,coords);if(weather&&coords.approximate)weather.approximate=true;return weather}
+document.getElementById("catchForm").addEventListener("submit",async function(event){event.preventDefault();const button=document.getElementById("saveButton");if(button.disabled)return;const fish=document.getElementById("fish").value,weight=document.getElementById("weight").value,length=document.getElementById("length").value,date=document.getElementById("date").value,time=document.getElementById("time").value,location=document.getElementById("location").value.trim(),method=document.getElementById("method").value,bait=document.getElementById("bait").value,baitDetails=document.getElementById("baitDetails").value.trim(),notes=document.getElementById("notes").value.trim();if(!fish||!date){alert("Bitte mindestens Fischart und Fangdatum eintragen.");return}const oldCatch=editingId!==null?catches.find(c=>Number(c.id)===Number(editingId)):null;const images=selectedImages.length?selectedImages:(oldCatch?getImages(oldCatch):[]);button.disabled=true;button.textContent="Wetterdaten werden geladen …";let weather=null;try{weather=await getWeatherForCatch(date,time,location,oldCatch)}catch(e){}const newCatch={id:editingId!==null?editingId:Date.now(),fish,weight,length,date,time,location,method,bait,baitDetails,notes,images,weather,coordinates:pendingCoordinates||((oldCatch&&oldCatch.coordinates)?oldCatch.coordinates:null)};const previous=[...catches];if(editingId!==null)catches=catches.map(c=>Number(c.id)===Number(editingId)?newCatch:c);else catches.unshift(newCatch);if(!saveCatches()){catches=previous;button.disabled=false;button.textContent=editingId===null?"Fang speichern":"Änderungen speichern";return}const wasEditing=editingId!==null;resetForm();updateDisplay();showPage("book");alert(wasEditing?(weather?"Fang aktualisiert. Wetterdaten wurden gespeichert.":"Fang aktualisiert. Wetterdaten konnten nicht abgerufen werden."):(weather?"Fang gespeichert. Wetterdaten wurden ergänzt.":"Fang gespeichert. Wetterdaten waren nicht verfügbar; du kannst den Fang trotzdem behalten."));});
+function editCatch(id){const c=catches.find(x=>Number(x.id)===Number(id));if(!c)return;editingId=c.id;document.getElementById("fish").value=c.fish||"";document.getElementById("weight").value=c.weight||"";document.getElementById("length").value=c.length||"";document.getElementById("date").value=c.date||"";document.getElementById("time").value=c.time||"";document.getElementById("location").value=c.location||"";document.getElementById("method").value=c.method||"";document.getElementById("bait").value=c.bait||"";document.getElementById("baitDetails").value=c.baitDetails||"";document.getElementById("notes").value=c.notes||"";selectedImages=getImages(c);pendingCoordinates=c.coordinates||null;document.getElementById("locationStatus").textContent=pendingCoordinates?"Gespeicherter GPS-Standort dieses Fangs wird verwendet.":"Noch kein GPS-Standort erfasst.";updatePhotoPreview();document.getElementById("formTitle").textContent="Fang bearbeiten";document.getElementById("saveButton").textContent="Änderungen speichern";document.getElementById("cancelEdit").classList.remove("hidden");document.getElementById("cameraPhoto").value="";document.getElementById("galleryPhoto").value="";showPage("add")}
+function deleteCatch(id){if(!confirm("Möchtest du diesen Fang wirklich löschen?"))return;const previous=[...catches];catches=catches.filter(c=>Number(c.id)!==Number(id));if(!saveCatches()){catches=previous;return}updateDisplay()}
+function resetForm(){document.getElementById("catchForm").reset();document.getElementById("preview").innerHTML="";document.getElementById("formTitle").textContent="Neuen Fang eintragen";document.getElementById("saveButton").textContent="Fang speichern";document.getElementById("saveButton").disabled=false;document.getElementById("cancelEdit").classList.add("hidden");selectedImages=[];editingId=null;pendingCoordinates=null;document.getElementById("locationStatus").textContent="GPS ist freiwillig. Der Standort wird nur nach deiner Freigabe erfasst.";document.getElementById("locationButton").disabled=false;document.getElementById("date").value=new Date().toLocaleDateString("en-CA")}
+function cancelEditing(){resetForm();showPage("book")}
+function saveProfile(){const p={name:document.getElementById("anglerName").value.trim(),country:document.getElementById("country").value.trim(),since:document.getElementById("anglerSince").value};try{localStorage.setItem(PROFILE_KEY,JSON.stringify(p));alert("Profil gespeichert.")}catch(e){alert("Profil konnte nicht gespeichert werden.")}}
+function loadProfile(){try{const p=JSON.parse(localStorage.getItem(PROFILE_KEY)||"{}");document.getElementById("anglerName").value=p.name||"";document.getElementById("country").value=p.country||"";document.getElementById("anglerSince").value=p.since||""}catch(e){}}
+function renderStatistics(){const yearSelect=document.getElementById("statsYear");const years=[...new Set(catches.map(c=>(c.date||"").slice(0,4)).filter(y=>/^\d{4}$/.test(y)))].sort().reverse();const current=yearSelect.value;const options=years.length?years:[String(new Date().getFullYear())];yearSelect.innerHTML=options.map(y=>`<option value="${y}">${y}</option>`).join("");yearSelect.value=options.includes(current)?current:options[0];const year=yearSelect.value;const data=catches.filter(c=>(c.date||"").startsWith(year));const weight=data.reduce((s,c)=>s+(Number(c.weight)||0),0),withWeight=data.filter(c=>Number(c.weight)>0);document.getElementById("yearCatches").textContent=data.length;document.getElementById("yearWeight").textContent=formatNumber(weight,2)+" kg";document.getElementById("averageWeight").textContent=withWeight.length?formatNumber(weight/withWeight.length,2)+" kg":"–";const species={};data.forEach(c=>{const f=c.fish||"Unbekannt";species[f]=(species[f]||0)+1});document.getElementById("speciesCount").textContent=Object.keys(species).length;const sorted=Object.entries(species).sort((a,b)=>b[1]-a[1]);document.getElementById("speciesStats").innerHTML=sorted.length?sorted.map(([name,count])=>`<div style="margin:10px 0"><div style="display:flex;justify-content:space-between"><span>${escapeHTML(name)}</span><strong style="color:var(--gold)">${count}</strong></div><div style="height:7px;background:#0c110e;border-radius:5px;margin-top:5px"><div style="height:7px;width:${100*count/Math.max(...sorted.map(x=>x[1]))}%;background:var(--copper);border-radius:5px"></div></div></div>`).join(""):"Noch keine Fänge in diesem Jahr.";drawCatchChart(data);const weather=data.filter(c=>c.weather);if(!weather.length){document.getElementById("weatherStats").textContent="Für dieses Jahr sind noch keine Wetterdaten gespeichert."}else{const avg=k=>{const vals=weather.map(c=>Number(c.weather[k])).filter(Number.isFinite);return vals.length?formatNumber(vals.reduce((a,b)=>a+b,0)/vals.length,1):"–"};document.getElementById("weatherStats").innerHTML=`Wetterdaten bei <strong>${weather.length}</strong> Fängen vorhanden.<br>Durchschnittstemperatur: <strong>${avg("temperature")} °C</strong><br>Durchschnittlicher Wind: <strong>${avg("windSpeed")} km/h</strong><br>Durchschnittlicher Luftdruck: <strong>${avg("pressure")} hPa</strong>`}}
+function drawCatchChart(data){const canvas=document.getElementById("catchChart");const rect=canvas.getBoundingClientRect();const width=Math.max(280,rect.width||300),height=220,dpr=window.devicePixelRatio||1;canvas.width=width*dpr;canvas.height=height*dpr;const ctx=canvas.getContext("2d");ctx.scale(dpr,dpr);const counts=Array(12).fill(0);data.forEach(c=>{const m=Number((c.date||"").slice(5,7));if(m>=1&&m<=12)counts[m-1]++});const left=27,right=10,top=15,bottom=32,plotW=width-left-right,plotH=height-top-bottom,max=Math.max(4,...counts);ctx.font="10px Arial";ctx.fillStyle="#9da69e";ctx.strokeStyle="#344036";ctx.lineWidth=1;for(let i=0;i<=4;i++){const y=top+plotH-i*plotH/4;ctx.beginPath();ctx.moveTo(left,y);ctx.lineTo(width-right,y);ctx.stroke();ctx.fillText(String(Math.round(max*i/4)),3,y+3)}const points=[];counts.forEach((v,i)=>{const x=left+(i/11)*plotW,y=top+plotH-(v/max)*plotH;points.push({x,y});ctx.fillStyle="#9da69e";ctx.fillText(["Jan","Feb","Mär","Apr","Mai","Jun","Jul","Aug","Sep","Okt","Nov","Dez"][i],x-9,height-10)});ctx.beginPath();points.forEach((p,i)=>i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y));ctx.strokeStyle="#c58b55";ctx.lineWidth=2.5;ctx.stroke();points.forEach((p,i)=>{ctx.beginPath();ctx.arc(p.x,p.y,3.5,0,Math.PI*2);ctx.fillStyle="#d7ad79";ctx.fill();ctx.fillStyle="#f3f0e9";if(counts[i])ctx.fillText(String(counts[i]),p.x-3,p.y-8)})}
+window.addEventListener("resize",()=>{if(document.getElementById("statsPage").classList.contains("active"))renderStatistics()});
+resetForm();loadProfile();updateDisplay();
 </script>
-
 </body>
 </html>
