@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#080a09">
 <title>WILDORA ANGLING</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
 <style>
 :root{--bg:#080a09;--panel:#121714;--panel2:#19211c;--copper:#c58b55;--gold:#d7ad79;--text:#f3f0e9;--muted:#9da69e;--border:#303b32;--danger:#c85c54}
 *{box-sizing:border-box}
@@ -48,6 +49,8 @@ nav button.active{color:var(--gold)}
 .chart-wrap canvas{display:block;width:100%;height:220px}
 .legend{display:flex;gap:14px;flex-wrap:wrap;color:var(--muted);font-size:11px;margin:7px 3px}
 .legend span:before{content:"";display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--copper);margin-right:5px}
+#catchMap{height:390px;width:100%;border-radius:10px;border:1px solid var(--border);z-index:1}
+.map-legend{display:flex;gap:12px;flex-wrap:wrap;margin-top:10px;color:var(--muted);font-size:12px}
 .weather-box{margin-top:12px;padding:12px;background:#17231b;border:1px solid #40513e;border-radius:9px;color:#d9e0d7;font-size:12px;line-height:1.7}
 .weather-box strong{color:var(--gold)}
 .inline-row{display:flex;gap:8px;align-items:center}.inline-row button{white-space:nowrap;padding:12px}
@@ -69,6 +72,19 @@ nav button.active{color:var(--gold)}
   <h2>Letzter Fang</h2><div id="latestCatch" class="panel empty">Noch keine Fänge gespeichert.</div>
 </section>
 <section id="book" class="page"><h2>Mein Fangbuch</h2><div id="catchList"></div></section>
+<section id="mapPage" class="page">
+  <h2>Meine Fangkarte</h2>
+  <div class="panel">
+    <p class="small">Hier werden deine Fänge mit gespeicherten GPS-Koordinaten angezeigt. Tippe auf eine Markierung, um Fischart, Datum und Fanggewicht zu sehen.</p>
+    <div id="catchMap"></div>
+    <div class="map-legend"><span>● Fangstandort</span><span id="mapCatchCount">0 Standorte</span></div>
+    <p id="mapMessage" class="small" style="margin-top:12px">Die Karte wird geladen …</p>
+  </div>
+  <div class="panel">
+    <h3>Hinweis zu deinen Fangorten</h3>
+    <p class="small">Neue Fangorte erscheinen auf der Karte, wenn du beim Eintragen GPS freigibst. Bei älteren Fängen kann ein gespeicherter Wetter-Standort verwendet werden. Ein Gewässername allein reicht nicht immer für eine genaue Position.</p>
+  </div>
+</section>
 <section id="statsPage" class="page">
   <h2>Meine Fangstatistik</h2>
   <div class="panel">
@@ -116,17 +132,19 @@ nav button.active{color:var(--gold)}
 <nav>
   <button class="active" data-page="home" onclick="showPage('home')">Start</button>
   <button data-page="book" onclick="showPage('book')">Fangbuch</button>
+  <button data-page="mapPage" onclick="showPage('mapPage')">Karte</button>
   <button data-page="statsPage" onclick="showPage('statsPage')">Statistik</button>
   <button data-page="add" onclick="showPage('add')">+ Fang</button>
   <button data-page="profile" onclick="showPage('profile')">Profil</button>
 </nav>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
 <script>
 const STORAGE_KEY="wildora_catches",PROFILE_KEY="wildora_profile";
 let catches=loadCatches(),editingId=null,selectedImages=[],pendingCoordinates=null;
 function loadCatches(){try{const data=JSON.parse(localStorage.getItem(STORAGE_KEY)||"[]");return Array.isArray(data)?data:[]}catch(e){return[]}}
 function saveCatches(){try{localStorage.setItem(STORAGE_KEY,JSON.stringify(catches));return true}catch(e){alert("Speichern nicht möglich. Möglicherweise ist der Speicherplatz voll. Bitte verwende kleinere Fotos.");return false}}
 function escapeHTML(value){return String(value??"").replace(/[&<>"']/g,char=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"}[char]))}
-function showPage(page){document.querySelectorAll(".page").forEach(s=>s.classList.remove("active"));document.getElementById(page).classList.add("active");document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("active",b.dataset.page===page));updateDisplay();if(page==="statsPage")renderStatistics()}
+function showPage(page){document.querySelectorAll(".page").forEach(s=>s.classList.remove("active"));document.getElementById(page).classList.add("active");document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("active",b.dataset.page===page));updateDisplay();if(page==="statsPage")renderStatistics();if(page==="mapPage")setTimeout(renderCatchMap,120)}
 function formatNumber(value,decimals=2){const n=Number(value);if(!Number.isFinite(n))return"0";return n.toLocaleString("de-DE",{minimumFractionDigits:0,maximumFractionDigits:decimals})}
 function getImages(c){if(Array.isArray(c.images))return c.images;return c.image?[c.image]:[]}
 function weatherMarkup(w){if(!w)return'<div class="small">Für diesen Fang sind keine Wetterdaten gespeichert.</div>';return`<div class="weather-box"><strong>Wetter beim Fang</strong><br>Temperatur: ${escapeHTML(w.temperature??"–")} °C · Wind: ${escapeHTML(w.windSpeed??"–")} km/h<br>Windrichtung: ${escapeHTML(w.windDirection??"–")}° · Luftdruck: ${escapeHTML(w.pressure??"–")} hPa<br>Niederschlag: ${escapeHTML(w.precipitation??"–")} mm · Bewölkung: ${escapeHTML(w.cloudCover??"–")} %<br><span class="small">Quelle: Open-Meteo · ${w.historical?"Historische Wetterdaten":"Wetterdaten"}${w.approximate?" · Standort über Ortsname angenähert":""}</span></div>`}
@@ -142,7 +160,7 @@ function captureLocation(){const status=document.getElementById("locationStatus"
 async function geocodeLocation(name){if(!name)return null;try{const url="https://geocoding-api.open-meteo.com/v1/search?name="+encodeURIComponent(name)+"&count=1&language=de&format=json";const r=await fetch(url);if(!r.ok)return null;const d=await r.json();if(!d.results||!d.results.length)return null;return{latitude:d.results[0].latitude,longitude:d.results[0].longitude,approximate:true}}catch(e){return null}}
 async function fetchWeather(date,time,coords){if(!coords)return null;try{const day=date;const url="https://archive-api.open-meteo.com/v1/archive?latitude="+encodeURIComponent(coords.latitude)+"&longitude="+encodeURIComponent(coords.longitude)+"&start_date="+day+"&end_date="+day+"&hourly=temperature_2m,precipitation,wind_speed_10m,wind_direction_10m,pressure_msl,cloud_cover&timezone=auto";const response=await fetch(url);if(!response.ok)throw new Error("Wetterdienst nicht erreichbar");const data=await response.json();if(!data.hourly||!data.hourly.time||!data.hourly.time.length)return null;let index=0;if(time){const target=Date.parse(day+"T"+time+":00");let best=Infinity;data.hourly.time.forEach((stamp,i)=>{const diff=Math.abs(Date.parse(stamp)-target);if(diff<best){best=diff;index=i}})}else{index=12}const val=k=>data.hourly[k]&&data.hourly[k][index]!=null?Math.round(data.hourly[k][index]*10)/10:null;return{temperature:val("temperature_2m"),precipitation:val("precipitation"),windSpeed:val("wind_speed_10m"),windDirection:val("wind_direction_10m"),pressure:val("pressure_msl"),cloudCover:val("cloud_cover"),latitude:coords.latitude,longitude:coords.longitude,historical:true,approximate:!!coords.approximate,source:"Open-Meteo",savedAt:new Date().toISOString()}}catch(e){return null}}
 async function getWeatherForCatch(date,time,location,oldCatch){if(oldCatch&&oldCatch.weather&&oldCatch.date===date&&oldCatch.location===location&&oldCatch.time===time)return oldCatch.weather;let coords=pendingCoordinates;if(!coords&&oldCatch&&oldCatch.coordinates&&oldCatch.date===date&&oldCatch.location===location)coords=oldCatch.coordinates;if(!coords&&location)coords=await geocodeLocation(location);if(!coords)return null;const weather=await fetchWeather(date,time,coords);if(weather&&coords.approximate)weather.approximate=true;return weather}
-document.getElementById("catchForm").addEventListener("submit",async function(event){event.preventDefault();const button=document.getElementById("saveButton");if(button.disabled)return;const fish=document.getElementById("fish").value,weight=document.getElementById("weight").value,length=document.getElementById("length").value,date=document.getElementById("date").value,time=document.getElementById("time").value,location=document.getElementById("location").value.trim(),method=document.getElementById("method").value,bait=document.getElementById("bait").value,baitDetails=document.getElementById("baitDetails").value.trim(),notes=document.getElementById("notes").value.trim();if(!fish||!date){alert("Bitte mindestens Fischart und Fangdatum eintragen.");return}const oldCatch=editingId!==null?catches.find(c=>Number(c.id)===Number(editingId)):null;const images=selectedImages.length?selectedImages:(oldCatch?getImages(oldCatch):[]);button.disabled=true;button.textContent="Wetterdaten werden geladen …";let weather=null;try{weather=await getWeatherForCatch(date,time,location,oldCatch)}catch(e){}const newCatch={id:editingId!==null?editingId:Date.now(),fish,weight,length,date,time,location,method,bait,baitDetails,notes,images,weather,coordinates:pendingCoordinates||((oldCatch&&oldCatch.coordinates)?oldCatch.coordinates:null)};const previous=[...catches];if(editingId!==null)catches=catches.map(c=>Number(c.id)===Number(editingId)?newCatch:c);else catches.unshift(newCatch);if(!saveCatches()){catches=previous;button.disabled=false;button.textContent=editingId===null?"Fang speichern":"Änderungen speichern";return}const wasEditing=editingId!==null;resetForm();updateDisplay();showPage("book");alert(wasEditing?(weather?"Fang aktualisiert. Wetterdaten wurden gespeichert.":"Fang aktualisiert. Wetterdaten konnten nicht abgerufen werden."):(weather?"Fang gespeichert. Wetterdaten wurden ergänzt.":"Fang gespeichert. Wetterdaten waren nicht verfügbar; du kannst den Fang trotzdem behalten."));});
+document.getElementById("catchForm").addEventListener("submit",async function(event){event.preventDefault();const button=document.getElementById("saveButton");if(button.disabled)return;const fish=document.getElementById("fish").value,weight=document.getElementById("weight").value,length=document.getElementById("length").value,date=document.getElementById("date").value,time=document.getElementById("time").value,location=document.getElementById("location").value.trim(),method=document.getElementById("method").value,bait=document.getElementById("bait").value,baitDetails=document.getElementById("baitDetails").value.trim(),notes=document.getElementById("notes").value.trim();if(!fish||!date){alert("Bitte mindestens Fischart und Fangdatum eintragen.");return}const oldCatch=editingId!==null?catches.find(c=>Number(c.id)===Number(editingId)):null;const images=selectedImages.length?selectedImages:(oldCatch?getImages(oldCatch):[]);button.disabled=true;button.textContent="Wetterdaten werden geladen …";let weather=null;try{weather=await getWeatherForCatch(date,time,location,oldCatch)}catch(e){}const newCatch={id:editingId!==null?editingId:Date.now(),fish,weight,length,date,time,location,method,bait,baitDetails,notes,images,weather,coordinates:pendingCoordinates||((oldCatch&&oldCatch.coordinates)?oldCatch.coordinates:(weather?{latitude:weather.latitude,longitude:weather.longitude,approximate:!!weather.approximate}:null))};const previous=[...catches];if(editingId!==null)catches=catches.map(c=>Number(c.id)===Number(editingId)?newCatch:c);else catches.unshift(newCatch);if(!saveCatches()){catches=previous;button.disabled=false;button.textContent=editingId===null?"Fang speichern":"Änderungen speichern";return}const wasEditing=editingId!==null;resetForm();updateDisplay();showPage("book");alert(wasEditing?(weather?"Fang aktualisiert. Wetterdaten wurden gespeichert.":"Fang aktualisiert. Wetterdaten konnten nicht abgerufen werden."):(weather?"Fang gespeichert. Wetterdaten wurden ergänzt.":"Fang gespeichert. Wetterdaten waren nicht verfügbar; du kannst den Fang trotzdem behalten."));});
 function editCatch(id){const c=catches.find(x=>Number(x.id)===Number(id));if(!c)return;editingId=c.id;document.getElementById("fish").value=c.fish||"";document.getElementById("weight").value=c.weight||"";document.getElementById("length").value=c.length||"";document.getElementById("date").value=c.date||"";document.getElementById("time").value=c.time||"";document.getElementById("location").value=c.location||"";document.getElementById("method").value=c.method||"";document.getElementById("bait").value=c.bait||"";document.getElementById("baitDetails").value=c.baitDetails||"";document.getElementById("notes").value=c.notes||"";selectedImages=getImages(c);pendingCoordinates=c.coordinates||null;document.getElementById("locationStatus").textContent=pendingCoordinates?"Gespeicherter GPS-Standort dieses Fangs wird verwendet.":"Noch kein GPS-Standort erfasst.";updatePhotoPreview();document.getElementById("formTitle").textContent="Fang bearbeiten";document.getElementById("saveButton").textContent="Änderungen speichern";document.getElementById("cancelEdit").classList.remove("hidden");document.getElementById("cameraPhoto").value="";document.getElementById("galleryPhoto").value="";showPage("add")}
 function deleteCatch(id){if(!confirm("Möchtest du diesen Fang wirklich löschen?"))return;const previous=[...catches];catches=catches.filter(c=>Number(c.id)!==Number(id));if(!saveCatches()){catches=previous;return}updateDisplay()}
 function resetForm(){document.getElementById("catchForm").reset();document.getElementById("preview").innerHTML="";document.getElementById("formTitle").textContent="Neuen Fang eintragen";document.getElementById("saveButton").textContent="Fang speichern";document.getElementById("saveButton").disabled=false;document.getElementById("cancelEdit").classList.add("hidden");selectedImages=[];editingId=null;pendingCoordinates=null;document.getElementById("locationStatus").textContent="GPS ist freiwillig. Der Standort wird nur nach deiner Freigabe erfasst.";document.getElementById("locationButton").disabled=false;document.getElementById("date").value=new Date().toLocaleDateString("en-CA")}
@@ -151,6 +169,49 @@ function saveProfile(){const p={name:document.getElementById("anglerName").value
 function loadProfile(){try{const p=JSON.parse(localStorage.getItem(PROFILE_KEY)||"{}");document.getElementById("anglerName").value=p.name||"";document.getElementById("country").value=p.country||"";document.getElementById("anglerSince").value=p.since||""}catch(e){}}
 function renderStatistics(){const yearSelect=document.getElementById("statsYear");const years=[...new Set(catches.map(c=>(c.date||"").slice(0,4)).filter(y=>/^\d{4}$/.test(y)))].sort().reverse();const current=yearSelect.value;const options=years.length?years:[String(new Date().getFullYear())];yearSelect.innerHTML=options.map(y=>`<option value="${y}">${y}</option>`).join("");yearSelect.value=options.includes(current)?current:options[0];const year=yearSelect.value;const data=catches.filter(c=>(c.date||"").startsWith(year));const weight=data.reduce((s,c)=>s+(Number(c.weight)||0),0),withWeight=data.filter(c=>Number(c.weight)>0);document.getElementById("yearCatches").textContent=data.length;document.getElementById("yearWeight").textContent=formatNumber(weight,2)+" kg";document.getElementById("averageWeight").textContent=withWeight.length?formatNumber(weight/withWeight.length,2)+" kg":"–";const species={};data.forEach(c=>{const f=c.fish||"Unbekannt";species[f]=(species[f]||0)+1});document.getElementById("speciesCount").textContent=Object.keys(species).length;const sorted=Object.entries(species).sort((a,b)=>b[1]-a[1]);document.getElementById("speciesStats").innerHTML=sorted.length?sorted.map(([name,count])=>`<div style="margin:10px 0"><div style="display:flex;justify-content:space-between"><span>${escapeHTML(name)}</span><strong style="color:var(--gold)">${count}</strong></div><div style="height:7px;background:#0c110e;border-radius:5px;margin-top:5px"><div style="height:7px;width:${100*count/Math.max(...sorted.map(x=>x[1]))}%;background:var(--copper);border-radius:5px"></div></div></div>`).join(""):"Noch keine Fänge in diesem Jahr.";drawCatchChart(data);const weather=data.filter(c=>c.weather);if(!weather.length){document.getElementById("weatherStats").textContent="Für dieses Jahr sind noch keine Wetterdaten gespeichert."}else{const avg=k=>{const vals=weather.map(c=>Number(c.weather[k])).filter(Number.isFinite);return vals.length?formatNumber(vals.reduce((a,b)=>a+b,0)/vals.length,1):"–"};document.getElementById("weatherStats").innerHTML=`Wetterdaten bei <strong>${weather.length}</strong> Fängen vorhanden.<br>Durchschnittstemperatur: <strong>${avg("temperature")} °C</strong><br>Durchschnittlicher Wind: <strong>${avg("windSpeed")} km/h</strong><br>Durchschnittlicher Luftdruck: <strong>${avg("pressure")} hPa</strong>`}}
 function drawCatchChart(data){const canvas=document.getElementById("catchChart");const rect=canvas.getBoundingClientRect();const width=Math.max(280,rect.width||300),height=220,dpr=window.devicePixelRatio||1;canvas.width=width*dpr;canvas.height=height*dpr;const ctx=canvas.getContext("2d");ctx.scale(dpr,dpr);const counts=Array(12).fill(0);data.forEach(c=>{const m=Number((c.date||"").slice(5,7));if(m>=1&&m<=12)counts[m-1]++});const left=27,right=10,top=15,bottom=32,plotW=width-left-right,plotH=height-top-bottom,max=Math.max(4,...counts);ctx.font="10px Arial";ctx.fillStyle="#9da69e";ctx.strokeStyle="#344036";ctx.lineWidth=1;for(let i=0;i<=4;i++){const y=top+plotH-i*plotH/4;ctx.beginPath();ctx.moveTo(left,y);ctx.lineTo(width-right,y);ctx.stroke();ctx.fillText(String(Math.round(max*i/4)),3,y+3)}const points=[];counts.forEach((v,i)=>{const x=left+(i/11)*plotW,y=top+plotH-(v/max)*plotH;points.push({x,y});ctx.fillStyle="#9da69e";ctx.fillText(["Jan","Feb","Mär","Apr","Mai","Jun","Jul","Aug","Sep","Okt","Nov","Dez"][i],x-9,height-10)});ctx.beginPath();points.forEach((p,i)=>i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y));ctx.strokeStyle="#c58b55";ctx.lineWidth=2.5;ctx.stroke();points.forEach((p,i)=>{ctx.beginPath();ctx.arc(p.x,p.y,3.5,0,Math.PI*2);ctx.fillStyle="#d7ad79";ctx.fill();ctx.fillStyle="#f3f0e9";if(counts[i])ctx.fillText(String(counts[i]),p.x-3,p.y-8)})}
+
+let catchMapInstance=null;
+let catchMapMarkers=null;
+function renderCatchMap(){
+  const message=document.getElementById("mapMessage");
+  const count=document.getElementById("mapCatchCount");
+  const mapElement=document.getElementById("catchMap");
+  if(!mapElement)return;
+  if(typeof L==="undefined"){
+    message.textContent="Die Kartenbibliothek konnte nicht geladen werden. Bitte prüfe deine Internetverbindung.";
+    return;
+  }
+  if(!catchMapInstance){
+    catchMapInstance=L.map("catchMap").setView([51.1,10.4],6);
+    L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",{
+      maxZoom:19,
+      attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
+    }).addTo(catchMapInstance);
+    catchMapMarkers=L.featureGroup().addTo(catchMapInstance);
+  }
+  catchMapMarkers.clearLayers();
+  const located=catches.map(c=>{
+    const coords=c.coordinates||(c.weather&&Number.isFinite(Number(c.weather.latitude))?{latitude:c.weather.latitude,longitude:c.weather.longitude}:null);
+    if(!coords||!Number.isFinite(Number(coords.latitude))||!Number.isFinite(Number(coords.longitude)))return null;
+    return{catchItem:c,lat:Number(coords.latitude),lng:Number(coords.longitude)};
+  }).filter(Boolean);
+  count.textContent=located.length+" von "+catches.length+" Fängen mit Standort";
+  located.forEach(item=>{
+    const c=item.catchItem;
+    const popup=`<strong>${escapeHTML(c.fish||"Fang")}</strong><br>${escapeHTML(c.date||"Datum unbekannt")}<br>Gewicht: ${c.weight?escapeHTML(c.weight)+" kg":"Keine Angabe"}<br>Gewässer: ${escapeHTML(c.location||"Nicht angegeben")}`;
+    L.marker([item.lat,item.lng]).bindPopup(popup).addTo(catchMapMarkers);
+  });
+  setTimeout(()=>catchMapInstance.invalidateSize(),80);
+  if(located.length){
+    if(located.length===1)catchMapInstance.setView([located[0].lat,located[0].lng],13);
+    else catchMapInstance.fitBounds(catchMapMarkers.getBounds().pad(.18));
+    message.textContent="Es werden "+located.length+" Fangstandorte angezeigt.";
+  }else{
+    catchMapInstance.setView([51.1,10.4],6);
+    message.textContent="Noch keine Fänge mit GPS-Standort. Öffne „+ Fang“ und erfasse beim nächsten Fang deinen Standort.";
+  }
+}
+
 window.addEventListener("resize",()=>{if(document.getElementById("statsPage").classList.contains("active"))renderStatistics()});
 resetForm();loadProfile();updateDisplay();
 </script>
