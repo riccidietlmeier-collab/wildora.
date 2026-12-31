@@ -667,10 +667,63 @@ function compressImage(file) {
 }
 
 
-document.getElementById("photo").addEventListener("change", async function() {
-  const files = Array.from(this.files || []).slice(0, 5);
-  const preview = document.getElementById("preview");
+async function addSelectedPhotos(files) {
+  const remaining = 5 - selectedImages.length;
 
+  if (remaining <= 0) {
+    alert("Du kannst maximal fünf Fotos hinzufügen.");
+    return;
+  }
+
+  const newFiles = Array.from(files || []).slice(0, remaining);
+
+  if (Array.from(files || []).length > remaining) {
+    alert("Es können nur noch " + remaining + " Foto(s) hinzugefügt werden.");
+  }
+
+  try {
+    for (const file of newFiles) {
+      if (!file.type.startsWith("image/")) continue;
+
+      const compressed = await compressImage(file);
+      selectedImages.push(compressed);
+    }
+
+    updatePhotoPreview();
+
+  } catch (error) {
+    alert("Ein Foto konnte nicht geladen werden.");
+  }
+}
+
+function updatePhotoPreview() {
+  document.getElementById("preview").innerHTML =
+    selectedImages.map((src, index) => `
+      <div>
+        <img src="${src}" alt="Fangfoto">
+        <button type="button"
+          class="danger full"
+          onclick="removePhoto(${index})">
+          Entfernen
+        </button>
+      </div>
+    `).join("");
+}
+
+function removePhoto(index) {
+  selectedImages.splice(index, 1);
+  updatePhotoPreview();
+}
+
+document.getElementById("cameraPhoto").addEventListener("change", function() {
+  addSelectedPhotos(this.files);
+  this.value = "";
+});
+
+document.getElementById("galleryPhoto").addEventListener("change", function() {
+  addSelectedPhotos(this.files);
+  this.value = "";
+});
   selectedImages = [];
   preview.innerHTML = "";
 
