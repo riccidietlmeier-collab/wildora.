@@ -534,7 +534,14 @@ function updateDisplay() {
       <strong>${escapeHTML(c.fish)}</strong>
       <p>${c.weight} kg · ${c.length} cm</p>
       <p class="small">${escapeHTML(c.date)} · ${escapeHTML(c.location || 'Kein Gewässer angegeben')}</p>
-      ${c.image ? `<img class="catch-photo" src="${c.image}">` : ''}
+      ${(c.images || (c.image ? [c.image] : [])).map(img =>
+  `<img class="catch-photo" src="${img}">`
+).join('')}
+<p class="small">
+Angeltechnik: ${escapeHTML(c.method || 'Nicht angegeben')}<br>
+Köder: ${escapeHTML(c.bait || 'Nicht angegeben')}<br>
+Details: ${escapeHTML(c.baitDetails || 'Keine Angabe')}
+</p>
       ${c.notes ? `<p class="small">${escapeHTML(c.notes)}</p>` : ''}
     </div>
   `;
