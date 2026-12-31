@@ -127,6 +127,15 @@ nav button.active{color:var(--gold)}
 <section id="profile" class="page">
   <h2>Mein Profil</h2>
   <div class="panel"><label for="anglerName">Anglername</label><input id="anglerName" type="text" placeholder="Dein Name"><label for="country">Land</label><input id="country" type="text" placeholder="z. B. Deutschland"><label for="anglerSince">Angler seit</label><input id="anglerSince" type="number" min="1900" max="2100" placeholder="z. B. 2010"><button class="full" onclick="saveProfile()">Profil speichern</button></div>
+  <div class="panel">
+    <h3>Backup und Wiederherstellung</h3>
+    <p class="small">Sichere deine Fänge inklusive Fotos und dein Profil in einer Datei. Bewahre diese Datei zusätzlich außerhalb deines Smartphones auf.</p>
+    <button class="full" type="button" onclick="exportBackup()">Backup erstellen</button>
+    <button class="full secondary" type="button" onclick="document.getElementById('backupFile').click()">Backup wiederherstellen</button>
+    <input id="backupFile" type="file" accept=".json,application/json" hidden onchange="importBackupFile(this.files[0]);this.value=''">
+    <p class="small">Beim Wiederherstellen werden die aktuell gespeicherten Fänge und Profildaten durch den Inhalt des Backups ersetzt. Erstelle vorher gegebenenfalls ein aktuelles Backup.</p>
+    <div id="backupStatus" class="small" aria-live="polite"></div>
+  </div>
   <div class="panel"><h3>Datenspeicherung</h3><p class="small">Deine Fänge, Fotos und Profildaten werden lokal in diesem Browser auf deinem Gerät gespeichert. Es gibt noch keine automatische Serversicherung oder Synchronisierung zwischen Geräten. Für Wetterdaten wird beim Abruf eine Anfrage an Open-Meteo gesendet. GPS wird nur nach deiner Freigabe verwendet.</p></div>
 </section>
 </main>
@@ -170,6 +179,71 @@ function resetForm(){document.getElementById("catchForm").reset();document.getEl
 function cancelEditing(){resetForm();showPage("book")}
 function saveProfile(){const p={name:document.getElementById("anglerName").value.trim(),country:document.getElementById("country").value.trim(),since:document.getElementById("anglerSince").value};try{localStorage.setItem(PROFILE_KEY,JSON.stringify(p));alert("Profil gespeichert.")}catch(e){alert("Profil konnte nicht gespeichert werden.")}}
 function loadProfile(){try{const p=JSON.parse(localStorage.getItem(PROFILE_KEY)||"{}");document.getElementById("anglerName").value=p.name||"";document.getElementById("country").value=p.country||"";document.getElementById("anglerSince").value=p.since||""}catch(e){}}
+
+function exportBackup(){
+  try{
+    const profile=JSON.parse(localStorage.getItem(PROFILE_KEY)||"{}");
+    const backup={
+      app:"WILDORA ANGLING",
+      backupVersion:1,
+      createdAt:new Date().toISOString(),
+      catches:catches,
+      profile:profile
+    };
+    const blob=new Blob([JSON.stringify(backup,null,2)],{type:"application/json"});
+    const url=URL.createObjectURL(blob);
+    const link=document.createElement("a");
+    const date=new Date().toISOString().slice(0,10);
+    link.href=url;
+    link.download="WILDORA-Backup-"+date+".json";
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    setTimeout(()=>URL.revokeObjectURL(url),1000);
+    document.getElementById("backupStatus").textContent="Backup wurde erstellt. Bitte bewahre die heruntergeladene Datei sicher auf.";
+  }catch(error){
+    alert("Das Backup konnte nicht erstellt werden.");
+  }
+}
+function importBackupFile(file){
+  if(!file)return;
+  const status=document.getElementById("backupStatus");
+  const reader=new FileReader();
+  reader.onload=()=>{
+    try{
+      const backup=JSON.parse(String(reader.result||""));
+      if(!backup||backup.app!=="WILDORA ANGLING"||backup.backupVersion!==1||!Array.isArray(backup.catches)||!backup.profile||typeof backup.profile!=="object"||Array.isArray(backup.profile)){
+        throw new Error("Ungültiges Backup");
+      }
+      if(!backup.catches.every(c=>c&&typeof c==="object"&&!Array.isArray(c)&&c.id!==undefined)){
+        throw new Error("Ungültige Fangdaten");
+      }
+      const details="Dieses Backup enthält "+backup.catches.length+" Fänge. Die aktuell gespeicherten Fänge und Profildaten werden ersetzt. Möchtest du fortfahren?";
+      if(!confirm(details))return;
+      const previousCatches=localStorage.getItem(STORAGE_KEY);
+      const previousProfile=localStorage.getItem(PROFILE_KEY);
+      try{
+        localStorage.setItem(STORAGE_KEY,JSON.stringify(backup.catches));
+        localStorage.setItem(PROFILE_KEY,JSON.stringify(backup.profile));
+      }catch(storageError){
+        if(previousCatches===null)localStorage.removeItem(STORAGE_KEY);else localStorage.setItem(STORAGE_KEY,previousCatches);
+        if(previousProfile===null)localStorage.removeItem(PROFILE_KEY);else localStorage.setItem(PROFILE_KEY,previousProfile);
+        throw storageError;
+      }
+      catches=backup.catches;
+      loadProfile();
+      updateDisplay();
+      if(document.getElementById("mapPage").classList.contains("active"))renderCatchMap();
+      if(document.getElementById("statsPage").classList.contains("active"))renderStatistics();
+      status.textContent="Backup erfolgreich wiederhergestellt: "+catches.length+" Fänge.";
+      alert("WILDORA-Backup wurde erfolgreich wiederhergestellt.");
+    }catch(error){
+      alert("Die Datei ist kein gültiges WILDORA-Backup oder konnte nicht gespeichert werden. Deine bisherigen Daten wurden nicht absichtlich ersetzt.");
+    }
+  };
+  reader.onerror=()=>alert("Die Backup-Datei konnte nicht gelesen werden.");
+  reader.readAsText(file);
+}
 function renderStatistics(){const yearSelect=document.getElementById("statsYear");const years=[...new Set(catches.map(c=>(c.date||"").slice(0,4)).filter(y=>/^\d{4}$/.test(y)))].sort().reverse();const current=yearSelect.value;const options=years.length?years:[String(new Date().getFullYear())];yearSelect.innerHTML=options.map(y=>`<option value="${y}">${y}</option>`).join("");yearSelect.value=options.includes(current)?current:options[0];const year=yearSelect.value;const data=catches.filter(c=>(c.date||"").startsWith(year));const weight=data.reduce((s,c)=>s+(Number(c.weight)||0),0),withWeight=data.filter(c=>Number(c.weight)>0);document.getElementById("yearCatches").textContent=data.length;document.getElementById("yearWeight").textContent=formatNumber(weight,2)+" kg";document.getElementById("averageWeight").textContent=withWeight.length?formatNumber(weight/withWeight.length,2)+" kg":"–";const species={};data.forEach(c=>{const f=c.fish||"Unbekannt";species[f]=(species[f]||0)+1});document.getElementById("speciesCount").textContent=Object.keys(species).length;const sorted=Object.entries(species).sort((a,b)=>b[1]-a[1]);document.getElementById("speciesStats").innerHTML=sorted.length?sorted.map(([name,count])=>`<div style="margin:10px 0"><div style="display:flex;justify-content:space-between"><span>${escapeHTML(name)}</span><strong style="color:var(--gold)">${count}</strong></div><div style="height:7px;background:#0c110e;border-radius:5px;margin-top:5px"><div style="height:7px;width:${100*count/Math.max(...sorted.map(x=>x[1]))}%;background:var(--copper);border-radius:5px"></div></div></div>`).join(""):"Noch keine Fänge in diesem Jahr.";drawCatchChart(data);const weather=data.filter(c=>c.weather);if(!weather.length){document.getElementById("weatherStats").textContent="Für dieses Jahr sind noch keine Wetterdaten gespeichert."}else{const avg=k=>{const vals=weather.map(c=>Number(c.weather[k])).filter(Number.isFinite);return vals.length?formatNumber(vals.reduce((a,b)=>a+b,0)/vals.length,1):"–"};document.getElementById("weatherStats").innerHTML=`Wetterdaten bei <strong>${weather.length}</strong> Fängen vorhanden.<br>Durchschnittstemperatur: <strong>${avg("temperature")} °C</strong><br>Durchschnittlicher Wind: <strong>${avg("windSpeed")} km/h</strong><br>Durchschnittlicher Luftdruck: <strong>${avg("pressure")} hPa</strong>`}}
 function drawCatchChart(data){const canvas=document.getElementById("catchChart");const rect=canvas.getBoundingClientRect();const width=Math.max(280,rect.width||300),height=220,dpr=window.devicePixelRatio||1;canvas.width=width*dpr;canvas.height=height*dpr;const ctx=canvas.getContext("2d");ctx.scale(dpr,dpr);const counts=Array(12).fill(0);data.forEach(c=>{const m=Number((c.date||"").slice(5,7));if(m>=1&&m<=12)counts[m-1]++});const left=27,right=10,top=15,bottom=32,plotW=width-left-right,plotH=height-top-bottom,max=Math.max(4,...counts);ctx.font="10px Arial";ctx.fillStyle="#9da69e";ctx.strokeStyle="#344036";ctx.lineWidth=1;for(let i=0;i<=4;i++){const y=top+plotH-i*plotH/4;ctx.beginPath();ctx.moveTo(left,y);ctx.lineTo(width-right,y);ctx.stroke();ctx.fillText(String(Math.round(max*i/4)),3,y+3)}const points=[];counts.forEach((v,i)=>{const x=left+(i/11)*plotW,y=top+plotH-(v/max)*plotH;points.push({x,y});ctx.fillStyle="#9da69e";ctx.fillText(["Jan","Feb","Mär","Apr","Mai","Jun","Jul","Aug","Sep","Okt","Nov","Dez"][i],x-9,height-10)});ctx.beginPath();points.forEach((p,i)=>i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y));ctx.strokeStyle="#c58b55";ctx.lineWidth=2.5;ctx.stroke();points.forEach((p,i)=>{ctx.beginPath();ctx.arc(p.x,p.y,3.5,0,Math.PI*2);ctx.fillStyle="#d7ad79";ctx.fill();ctx.fillStyle="#f3f0e9";if(counts[i])ctx.fillText(String(counts[i]),p.x-3,p.y-8)})}
 
