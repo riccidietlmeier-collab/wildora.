@@ -117,12 +117,50 @@ button:active {
   opacity: .8;
 }
 
-.catch-photo {
-  width: 100%;
-  border-radius: 10px;
-  margin-top: 12px;
-  object-fit: cover;
-}
+<label>Angeltechnik</label>
+<select id="method">
+<option value="">Angeltechnik auswählen</option>
+<option>Spinnfischen</option>
+<option>Feederangeln</option>
+<option>Posenangeln</option>
+<option>Grundangeln</option>
+<option>Karpfenangeln</option>
+<option>Fliegenfischen</option>
+<option>Schleppangeln</option>
+<option>Vertikalangeln</option>
+<option>Meeresangeln</option>
+<option>Sonstige</option>
+</select>
+
+<label>Köderart</label>
+<select id="bait">
+<option value="">Köder auswählen</option>
+<option>Gummifisch</option>
+<option>Wobbler</option>
+<option>Spinner</option>
+<option>Blinker</option>
+<option>Jerkbait</option>
+<option>Twister</option>
+<option>Boilie</option>
+<option>Mais</option>
+<option>Made</option>
+<option>Wurm</option>
+<option>Köderfisch</option>
+<option>Futterkorb</option>
+<option>Sonstiger Köder</option>
+</select>
+
+<label>Genaue Köderbezeichnung</label>
+<input id="baitDetails" type="text"
+placeholder="z. B. Gummifisch 12 cm, Motoroil">
+
+
+<label>Fangfotos (maximal 5)</label>
+<input id="photo" type="file"
+accept="image/*" capture="environment" multiple>
+
+<div id="preview"></div>
+
 
 .catch-item {
   border-bottom: 1px solid #343b34;
@@ -333,21 +371,97 @@ document.getElementById('photo').addEventListener('change', function() {
   preview.style.display = 'block';
 });
 
-function saveCatch() {
+
+async function saveCatch() {
   const fish = document.getElementById('fish').value;
   const weight = Number(document.getElementById('weight').value);
   const length = Number(document.getElementById('length').value);
   const date = document.getElementById('date').value;
   const location = document.getElementById('location').value;
   const notes = document.getElementById('notes').value;
-  const photo = document.getElementById('photo').files[0];
+  const method = document.getElementById('method').value;
+  const bait = document.getElementById('bait').value;
+  const baitDetails = document.getElementById('baitDetails').value;
+  const files = Array.from(document.getElementById('photo').files);
 
-  if (!fish || !date || weight < 0 || length < 0 ||
+  if (!fish || !date ||
       !document.getElementById('weight').value ||
-      !document.getElementById('length').value) {
+      !document.getElementById('length').value ||
+      weight <= 0 || length <= 0) {
     alert('Bitte Fischart, Gewicht, Länge und Datum eintragen.');
     return;
   }
+
+  if (files.length > 5) {
+    alert('Bitte maximal 5 Fotos auswählen.');
+    return;
+  }
+
+  async function compress(file) {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+
+      reader.onload = () => {
+        const img = new Image();
+
+        img.onload = () => {
+          const scale = Math.min(
+            1, 1000 / Math.max(img.width, img.height)
+          );
+
+          const canvas = document.createElement('canvas');
+          canvas.width = img.width * scale;
+          canvas.height = img.height * scale;
+
+          canvas.getContext('2d').drawImage(
+            img, 0, 0, canvas.width, canvas.height
+          );
+
+          resolve(canvas.toDataURL('image/jpeg', 0.55));
+        };
+
+        img.onerror = reject;
+        img.src = reader.result;
+      };
+
+      reader.onerror = reject;
+      reader.readAsDataURL(file);
+    });
+  }
+
+  try {
+    const images = await Promise.all(files.map(compress));
+
+    const newCatch = {
+      id: Date.now(),
+      fish,
+      weight,
+      length,
+      date,
+      location,
+      notes,
+      method,
+      bait,
+      baitDetails,
+      images
+    };
+
+    const updated = [newCatch, ...catches];
+
+    localStorage.setItem(
+      'wildora_catches', JSON.stringify(updated)
+    );
+
+    catches = updated;
+
+    alert('Dein Fang wurde gespeichert!');
+    showPage('book');
+
+  } catch (error) {
+    alert('Speichern fehlgeschlagen. Bitte weniger oder kleinere Fotos verwenden.');
+  }
+}
+
 
   const save = (image) => {
     catches.unshift({
