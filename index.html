@@ -292,5 +292,101 @@ function renderCatchMap(){
 window.addEventListener("resize",()=>{if(document.getElementById("statsPage").classList.contains("active"))renderStatistics()});
 resetForm();loadProfile();updateDisplay();
 </script>
+<!-- WILDORA SUPABASE ANMELDUNG -->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+(function () {
+  const SUPABASE_URL = "https://qphmhtxeyifxzaghebqv.supabase.co";
+  const SUPABASE_KEY = "sb_publishable_DDuU6oLIf6zvZiDMKJn7LQ_OZmrIp_M";
+
+  const client = window.supabase.createClient(
+    SUPABASE_URL,
+    SUPABASE_KEY
+  );
+
+  const profile = document.getElementById("profile");
+
+  profile.insertAdjacentHTML("afterbegin", `
+    <div class="panel">
+      <h3>WILDORA Konto</h3>
+      <p class="small" id="authStatus">Verbindung wird geprüft …</p>
+
+      <label for="authEmail">E-Mail-Adresse</label>
+      <input id="authEmail" type="email" placeholder="Deine E-Mail-Adresse">
+
+      <label for="authPassword">Passwort</label>
+      <input id="authPassword" type="password" placeholder="Dein Passwort">
+
+      <button class="full" type="button" id="authLogin">
+        Anmelden
+      </button>
+
+      <button class="full secondary" type="button" id="authLogout" hidden>
+        Abmelden
+      </button>
+    </div>
+  `);
+
+  const status = document.getElementById("authStatus");
+  const login = document.getElementById("authLogin");
+  const logout = document.getElementById("authLogout");
+
+  async function checkSession() {
+    const { data, error } = await client.auth.getSession();
+
+    if (error) {
+      status.textContent = "Verbindungsfehler: " + error.message;
+      return;
+    }
+
+    if (data.session) {
+      status.textContent = "Angemeldet als " + data.session.user.email;
+      logout.hidden = false;
+    } else {
+      status.textContent = "Nicht angemeldet.";
+      logout.hidden = true;
+    }
+  }
+
+  login.addEventListener("click", async function () {
+    const email = document.getElementById("authEmail").value.trim();
+    const password = document.getElementById("authPassword").value;
+
+    if (!email || !password) {
+      status.textContent = "Bitte E-Mail und Passwort eingeben.";
+      return;
+    }
+
+    login.disabled = true;
+    status.textContent = "Anmeldung läuft …";
+
+    const { error } = await client.auth.signInWithPassword({
+      email: email,
+      password: password
+    });
+
+    login.disabled = false;
+
+    if (error) {
+      status.textContent = "Anmeldung fehlgeschlagen: " + error.message;
+    } else {
+      document.getElementById("authPassword").value = "";
+      await checkSession();
+    }
+  });
+
+  logout.addEventListener("click", async function () {
+    const { error } = await client.auth.signOut();
+
+    if (error) {
+      status.textContent = "Abmeldung fehlgeschlagen: " + error.message;
+    } else {
+      await checkSession();
+    }
+  });
+
+  checkSession();
+})();
+</script>
 </body>
 </html>
